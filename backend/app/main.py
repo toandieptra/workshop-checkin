@@ -22,7 +22,7 @@ from .db import engine
 from .ws import manager
 from .routers import workshops, guests, checkin, search, import_export, registration_forms, auth, admin_users, zbs, zalo_agent, zalo_messages, admin_api_keys, public_api
 from .routers import admin_workshops
-from .routers import catalog, surveys as surveys_router, survey_public, gifts as gifts_router, zalo_uid_admin, zalo_user_channels, smax_blocks as smax_blocks_router
+from .routers import catalog, surveys as surveys_router, survey_public, gifts as gifts_router, zalo_uid_admin, zalo_user_channels, smax_blocks as smax_blocks_router, survey_templates as survey_templates_router
 from .auth.bootstrap import bootstrap_super_admin
 from .services import admin_directory_sync
 from .db import async_session_maker
@@ -131,6 +131,7 @@ app.include_router(admin_api_keys.router)
 app.include_router(public_api.router)
 app.include_router(catalog.router)
 app.include_router(surveys_router.router)
+app.include_router(survey_templates_router.router)
 app.include_router(survey_public.router)
 app.include_router(gifts_router.router)
 app.include_router(zalo_uid_admin.router)

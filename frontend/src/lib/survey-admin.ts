@@ -107,6 +107,22 @@ export type GiftClaimInfo = {
 };
 export type GiftLookup = { result: string; message: string; can_redeem: boolean; claim: GiftClaimInfo | null };
 
+export type StructureTemplateSummary = {
+  id: string; name: string; description: string | null; group_count: number; item_count: number; updated_at: string | null; updated_by: string | null;
+};
+export type StructureTemplate = StructureTemplateSummary & {
+  groups: StructureGroup[]; items: (StructureItem & { catalog_name: string; catalog_status: string })[]; missing_count: number;
+};
+type TemplateBody = { name?: string; description?: string | null; structure?: { groups: StructureGroup[]; items: StructureItem[] } };
+// Mẫu "Món & nhóm" dùng chung mọi workshop
+export const surveyTemplateApi = {
+  list: () => call<StructureTemplateSummary[]>("/api/survey-templates"),
+  get: (id: string) => call<StructureTemplate>(`/api/survey-templates/${id}`),
+  create: (body: TemplateBody) => call<StructureTemplate>("/api/survey-templates", { method: "POST", body: JSON.stringify(body) }),
+  update: (id: string, body: TemplateBody) => call<StructureTemplate>(`/api/survey-templates/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  remove: (id: string) => call<void>(`/api/survey-templates/${id}`, { method: "DELETE" }),
+};
+
 const w = (id: string) => `/api/workshops/${id}`;
 export const surveyAdminApi = {
   get: (id: string) => call<SurveyEnvelope>(`${w(id)}/survey`),

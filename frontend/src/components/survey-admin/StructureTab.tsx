@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import StructureTemplates from "./StructureTemplates";
 import { catalogApi, surveyAdminApi, TINTS, type CatalogCategory, type PickerItem, type StructureGroup, type StructureItem, type SurveyAdmin } from "@/lib/survey-admin";
 
 const newKey = () => `new-${Math.random().toString(36).slice(2, 9)}`;
@@ -110,6 +111,16 @@ export default function StructureTab({ workshopId, survey, canManage, onSaved, o
       await onSaved("Đã lưu danh sách món — bấm “Xuất bản thay đổi” để áp dụng cho khách");
     } catch (e: any) { onError(e?.message || "Lưu thất bại"); } finally { setBusy(false); }
   };
+  // Nạp mẫu vào trình soạn: giữ bản ghi món cũ (id, ảnh riêng) nếu khảo sát đã có cùng món
+  const applyTemplate = (tg: StructureGroup[], ti: StructureItem[]) => {
+    const old = new Map(survey.items.map((i) => [`${i.item_type}:${i.source_id}`, i]));
+    setGroups(tg);
+    setItems(ti.map((i) => {
+      const o = old.get(`${i.item_type}:${i.source_id}`);
+      return { ...i, id: o?.id, image_override_url: o?.image_override_url ?? null, thumb_url: o?.image_override_url || i.thumb_url };
+    }));
+    setTarget(""); touch();
+  };
   const uploadOverride = async (file?: File) => {
     if (!file || !uploadFor) return;
     if (dirty) { onError("Lưu danh sách món trước khi đổi ảnh riêng."); return; }
@@ -204,6 +215,7 @@ export default function StructureTab({ workshopId, survey, canManage, onSaved, o
             {dirty && <button type="button" onClick={() => { setGroups(survey.groups); setItems(survey.items); setDirty(false); }} className="min-h-11 rounded-md border border-line px-3 text-sm">Huỷ</button>}
           </div>
         )}
+        <StructureTemplates groups={groups} items={items} canManage={canManage} onApply={applyTemplate} />
         {canManage && (
           <section className="rounded-md border border-line bg-surface p-4 text-sm">
             <h2 className="mb-2 font-heading text-base font-bold text-brand-teal">Chọn từ catalog</h2>
