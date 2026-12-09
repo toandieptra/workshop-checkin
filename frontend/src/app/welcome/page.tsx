@@ -31,12 +31,24 @@ function formatEventDate(v?: string): string {
   return `${dd}/${mm}/${d.getFullYear()}`;
 }
 
+/** Lời chào mặc định do máy chủ gửi kèm; đã có chữ "Chào mừng" ở trên nên thay bằng lời mời ngồi. */
+const STOCK_MESSAGE = "Chào mừng anh/chị đến với Workshop";
+
+/** Cỡ chữ tiêu đề lớn (đơn vị --u ≈ 1vw trên màn 16:9) theo độ dài, để tên dài vẫn nằm gọn trong khung. */
+function headlineSize(text: string): string {
+  const n = text.trim().length;
+  if (n <= 18) return "calc(var(--u) * 7.8)";
+  if (n <= 28) return "calc(var(--u) * 6.4)";
+  if (n <= 42) return "calc(var(--u) * 5.2)";
+  return "calc(var(--u) * 4.4)";
+}
+
 export default function WelcomePage() {
   return (
     <Suspense
       fallback={
-        <main className="fixed inset-0 flex items-center justify-center bg-[#0D3B42]">
-          <div className="text-white/80 text-lg">Đang tải…</div>
+        <main className="fixed inset-0 flex items-center justify-center bg-navy font-sans">
+          <div className="text-lg text-[#D6E2EA]">Đang tải…</div>
         </main>
       }
     >
@@ -127,50 +139,27 @@ function WelcomeInner() {
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
-  // Khi có welcome đang hiện → ưu tiên hiện welcome che hết QR
-  if (welcome) {
-    return (
-      <main className="fixed inset-0 flex flex-col items-center justify-center text-center overflow-hidden bg-[#0D3B42]">
-        <div className="max-w-[92vw] px-8 animate-[fadeIn_.6s_ease] motion-reduce:animate-none">
-          <div className="text-white/80 text-2xl md:text-3xl mb-6 tracking-widest">
-            CHÀO MỪNG ANH/CHỊ
-          </div>
-          <h1 className="max-w-[90vw] break-words text-white text-[clamp(2.5rem,8vw,6rem)] font-bold mb-8 leading-tight">
-            {welcome.name}
-          </h1>
-          <div className="text-white text-3xl md:text-4xl font-medium mb-4">
-            Đến với Workshop
-          </div>
-          <div className="whitespace-pre-line text-white/85 text-xl md:text-2xl">
-            {welcome.message || "Hi Sweetie Việt Nam rất vui được đón tiếp anh/chị"}
-          </div>
-        </div>
-        <style>{`@keyframes fadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}`}</style>
-      </main>
-    );
-  }
-
   // Không slug hoặc slug không tồn tại → render nội dung not-found inline.
-  if (loadState === "notfound") {
+  if (!welcome && loadState === "notfound") {
     return (
-      <main className="fixed inset-0 flex items-center justify-center p-6 bg-[#0D3B42]">
-        <div className="bg-white/95 rounded-xl p-8 shadow-xl text-center max-w-md w-full">
-          <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-cyan-bg text-brand-teal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div>
-          <h1 className="text-xl font-bold text-brand-teal mb-2">
+      <main className="fixed inset-0 flex items-center justify-center bg-navy p-6 font-sans">
+        <div className="w-full max-w-md rounded-lg bg-white p-8 text-center text-ink">
+          <img src="/brand/lermao-logo.png" alt="Logo LerMao" width={72} height={69} className="mx-auto mb-4 h-[69px] w-[72px] object-contain" />
+          <h1 className="mb-2 text-2xl font-extrabold leading-8 tracking-[-0.02em] text-navy">
             Không tìm thấy trang Welcome
           </h1>
-          <p className="text-sm text-muted mb-5">
+          <p className="mb-6 text-[15px] leading-6 text-muted">
             Trang Welcome cần một workshop hợp lệ. Vui lòng mở URL dạng
             <br />
-            <code className="text-brand-teal font-mono">/welcome?w=&lt;slug&gt;</code>
+            <code className="font-mono font-semibold text-navy">/welcome?w=&lt;slug&gt;</code>
             <br />
             do quản trị viên cung cấp.
           </p>
           <Link
             href="/"
-            className="inline-block bg-brand text-brand-teal px-4 py-2 rounded-md text-sm font-semibold"
+            className="inline-flex min-h-12 items-center justify-center rounded-md bg-brand px-6 text-base font-bold text-ink transition-[background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-brand-accent focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-link motion-reduce:transition-none"
           >
-            ← Về trang chủ
+            Về trang chủ
           </Link>
         </div>
       </main>
@@ -180,415 +169,182 @@ function WelcomeInner() {
   // Đang tải workshop → render nhẹ
   if (loadState !== "ok" || !workshop) {
     return (
-      <main className="fixed inset-0 flex items-center justify-center bg-[#0D3B42]">
-        <div className="text-white/80 text-lg">Đang tải…</div>
+      <main className="fixed inset-0 flex items-center justify-center bg-navy font-sans">
+        <div className="text-lg text-[#D6E2EA]">Đang tải…</div>
       </main>
     );
   }
 
-  // Màn hình chờ → giao diện theo mẫu checkin-welcome.html
+  // Có khách vừa check-in → chào tên khách; không có → chào chung cho workshop. Cùng một bố cục.
+  const dateLabel = formatEventDate(workshop.event_date);
+  const place = workshop.location ? workshop.location.split(",")[0].trim() : "";
+  // Tên workshop thường đã chứa ngày; không lặp lại. Khi chưa có khách, tên đã là tiêu đề lớn nên dòng meta bỏ tên.
+  const showDate = dateLabel !== "—" && !workshop.name.includes(dateLabel);
+  const metaLine = [welcome ? workshop.name : "", showDate ? dateLabel : "", place].filter(Boolean).join(" · ");
+  const guestMessage = welcome && welcome.message.trim() && welcome.message.trim() !== STOCK_MESSAGE
+    ? welcome.message.trim()
+    : "Mời anh/chị vào chỗ ngồi. Chúc buổi workshop thật vui.";
+  const headline = welcome ? welcome.name : workshop.name;
+
   return (
     <div className="welcome-root">
-      <div className="welcome-backdrop" aria-hidden="true" />
-      <div className="welcome-leaves" aria-hidden="true">
-        <svg style={{ top: "8%", left: "6%", width: 90, opacity: 0.7 }} viewBox="0 0 64 64" fill="none">
-          <path d="M8 56 C 16 24, 36 12, 60 8 C 56 32, 44 52, 8 56 Z" fill="rgba(168,216,224,0.35)" />
-          <path d="M12 52 C 22 32, 38 22, 56 14" stroke="rgba(255,255,255,0.4)" strokeWidth="0.8" fill="none" />
-        </svg>
-        <svg style={{ top: "18%", right: "7%", width: 70, opacity: 0.5, transform: "rotate(28deg)" }} viewBox="0 0 64 64" fill="none">
-          <path d="M8 56 C 16 24, 36 12, 60 8 C 56 32, 44 52, 8 56 Z" fill="rgba(201,168,76,0.3)" />
-          <path d="M12 52 C 22 32, 38 22, 56 14" stroke="rgba(255,255,255,0.4)" strokeWidth="0.8" fill="none" />
-        </svg>
-        <svg style={{ bottom: "18%", left: "10%", width: 60, opacity: 0.45, transform: "rotate(-18deg)" }} viewBox="0 0 64 64" fill="none">
-          <path d="M8 56 C 16 24, 36 12, 60 8 C 56 32, 44 52, 8 56 Z" fill="rgba(168,216,224,0.4)" />
-        </svg>
-        <svg style={{ bottom: "24%", right: "8%", width: 80, opacity: 0.55, transform: "rotate(60deg)" }} viewBox="0 0 64 64" fill="none">
-          <path d="M8 56 C 16 24, 36 12, 60 8 C 56 32, 44 52, 8 56 Z" fill="rgba(201,168,76,0.32)" />
-        </svg>
-      </div>
+      <div className="welcome-block welcome-block-crimson" aria-hidden="true" />
+      <div className="welcome-block welcome-block-gold" aria-hidden="true" />
 
-      <div className="welcome-shell">
-        <main>
-          <section className="welcome-hero">
-            <span className="welcome-eyebrow">HI SWEETIE VIỆT NAM</span>
-            <p className="welcome-hero-lead">Chào mừng anh/chị đến với</p>
-            <h1 className="welcome-hero-title">
-              <em>{workshop.name}</em>
-            </h1>
-            <p className="welcome-hero-sub">
-              Cảm ơn anh/chị đã ghé qua — quét QR bên dưới để check-in. Chúc anh/chị có trải nghiệm hữu ích và nhớ giúp team hoàn thành Survey nhé.
-            </p>
-          </section>
+      <header className="welcome-head">
+        <img src="/brand/lermao-logo.png" alt="Logo LerMao" className="welcome-logo" />
+        <span className="welcome-meta">{metaLine}</span>
+      </header>
 
-          <section className="welcome-info">
-            <div className="welcome-info-grid">
-              <div className="welcome-info-cell">
-                <span className="welcome-info-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-                    <path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                    <circle cx="8" cy="14" r="1.2" fill="currentColor" />
-                    <circle cx="12" cy="14" r="1.2" fill="currentColor" />
-                    <circle cx="16" cy="14" r="1.2" fill="currentColor" />
-                  </svg>
-                </span>
-                <div>
-                  <p className="welcome-info-label">Ngày / Thời gian</p>
-                  <p className="welcome-info-value">{formatEventDate(workshop.event_date)}</p>
-                  <p className="welcome-info-sub">Cùng trải nghiệm cùng Hi Sweetie</p>
-                </div>
-              </div>
+      <main className="welcome-main" aria-live="polite">
+        <span className="welcome-script">{welcome ? "Chào mừng" : "Chào mừng anh/chị"}</span>
+        <h1
+          key={welcome ? `guest:${welcome.name}` : "idle"}
+          className="welcome-name"
+          style={{ fontSize: headlineSize(headline) }}
+        >
+          {headline}
+        </h1>
+        <p className="welcome-sub">
+          {welcome
+            ? guestMessage
+            : "Quét mã bên phải để tự check-in, chỉ cần số điện thoại đã đăng ký."}
+        </p>
+      </main>
 
-              <div className="welcome-info-cell">
-                <span className="welcome-info-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M12 22s7-7.5 7-13a7 7 0 1 0-14 0c0 5.5 7 13 7 13Z" stroke="currentColor" strokeWidth="1.6" />
-                    <circle cx="12" cy="9" r="2.5" stroke="currentColor" strokeWidth="1.6" />
-                  </svg>
-                </span>
-                <div>
-                  <p className="welcome-info-label">Địa điểm</p>
-                  <p className="welcome-info-value">
-                    {workshop.location ? workshop.location.split(",")[0] : "—"}
-                  </p>
-                  <p className="welcome-info-sub">
-                    {workshop.location ? workshop.location.split(",").slice(1).join(",").trim() : ""}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="welcome-qr-section">
-            <div className="welcome-qr-card">
-              <header className="welcome-qr-header">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-                  <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-                  <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-                  <path d="M14 14h3v3M21 14v3M14 21h3M21 17v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                </svg>
-                <h2 className="welcome-qr-title">Quý khách quét QR để Check-in</h2>
-              </header>
-
-              <div className="welcome-qr-frame">
-                <QrDisplay workshopSlug={workshop.slug} size={260} showUrl={false} />
-              </div>
-            </div>
-          </section>
-
-        </main>
-      </div>
+      <aside className="welcome-qr" aria-label="Mã QR tự check-in">
+        <div className="welcome-qr-code">
+          <QrDisplay workshopSlug={workshop.slug} size={600} showUrl={false} />
+        </div>
+        <span className="welcome-qr-caption">Quét để tự check-in</span>
+      </aside>
 
       <style>{`
+        body:has(.welcome-root) { zoom: 1; overflow: hidden; }
         .welcome-root {
+          /* 1u ≈ 1vw trên màn 16:9; co theo cạnh hẹp hơn để mọi tỉ lệ màn đều không tràn. */
+          --u: min(1vw, 1.7778vh);
           position: fixed;
           inset: 0;
-          overflow: auto;
-          background: #0D3B42;
-          color: #fff;
-          font-family: 'Be Vietnam Pro', Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
-        }
-        .welcome-backdrop {
-          position: fixed;
-          inset: 0;
-          z-index: 0;
-          background:
-            radial-gradient(ellipse 90% 70% at 50% 0%, #1A5F6A 0%, transparent 60%),
-            radial-gradient(ellipse 60% 80% at 100% 100%, #0B5C6B 0%, transparent 55%),
-            linear-gradient(180deg, #1A5F6A 0%, #0D3B42 70%, #082A30 100%);
           overflow: hidden;
-          pointer-events: none;
+          background: #162D3C;
+          color: #FFFFFF;
+          font-family: Montserrat, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
         }
-        .welcome-backdrop::before,
-        .welcome-backdrop::after {
-          content: "";
+        .welcome-block {
           position: absolute;
-          border-radius: 50%;
-          filter: blur(80px);
-          opacity: 0.55;
-          will-change: transform;
-        }
-        .welcome-backdrop::before {
-          width: 520px; height: 520px;
-          left: -120px; top: -120px;
-          background: radial-gradient(circle, rgba(0,183,204,0.55), transparent 70%);
-          animation: welcomeDrift 18s ease-in-out infinite alternate;
-        }
-        .welcome-backdrop::after {
-          width: 620px; height: 620px;
-          right: -180px; bottom: -160px;
-          background: radial-gradient(circle, rgba(201,168,76,0.32), transparent 70%);
-          animation: welcomeDrift 22s ease-in-out infinite alternate-reverse;
-        }
-        @keyframes welcomeDrift {
-          0%   { transform: translate3d(0, 0, 0) scale(1); }
-          100% { transform: translate3d(40px, -30px, 0) scale(1.08); }
-        }
-        .welcome-leaves {
-          position: fixed;
-          inset: 0;
-          z-index: 1;
-          pointer-events: none;
-          opacity: 0.32;
-        }
-        .welcome-leaves svg { position: absolute; }
-        .welcome-shell {
-          position: relative;
-          z-index: 2;
-          min-height: 100vh;
-          display: flex;
-          flex-direction: column;
-        }
-        .welcome-shell main {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          padding: clamp(48px, 8vw, 96px) 24px clamp(40px, 6vw, 72px);
-        }
-        .welcome-hero {
-          text-align: center;
-          max-width: 880px;
-          margin: 0 auto;
-        }
-        .welcome-eyebrow {
-          display: inline-flex;
-          align-items: center;
-          gap: 10px;
-          padding: 8px 16px;
-          border-radius: 999px;
-          background: rgba(255,255,255,0.06);
-          border: 1px solid rgba(168,216,224,0.22);
-          color: #C5E4E8;
-          font-family: 'Montserrat', 'Manrope', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-          font-weight: 600;
-          font-size: 12px;
-          letter-spacing: 0.22em;
-          text-transform: uppercase;
-        }
-        .welcome-eyebrow::before {
-          content: "";
-          width: 6px; height: 6px;
-          border-radius: 999px;
-          background: #00B7CC;
-          box-shadow: 0 0 12px rgba(0,183,204,0.8);
-        }
-        .welcome-hero-lead {
-          margin: 22px 0 6px;
-          font-weight: 500;
-          font-size: clamp(16px, 1.6vw, 20px);
-          color: #C5E4E8;
-          letter-spacing: 0.02em;
-        }
-        .welcome-hero-title {
-          margin: 0;
-          font-family: 'Montserrat', 'Manrope', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-          font-weight: 800;
-          line-height: 1.08;
-          letter-spacing: -0.01em;
-          font-size: clamp(40px, 7vw, 76px);
-          background: linear-gradient(180deg, #FFFFFF 0%, #C5E4E8 100%);
-          -webkit-background-clip: text;
-          background-clip: text;
-          color: transparent;
-        }
-        .welcome-hero-title em {
-          font-style: normal;
-          background: linear-gradient(135deg, #5DD6E5 0%, #C9A84C 100%);
-          -webkit-background-clip: text;
-          background-clip: text;
-          color: transparent;
-        }
-        .welcome-hero-sub {
-          margin: 18px auto 0;
-          max-width: 620px;
-          color: rgba(255,255,255,0.78);
-          font-size: clamp(15px, 1.4vw, 17px);
-          line-height: 1.65;
-        }
-        .welcome-info {
-          margin-top: clamp(40px, 6vw, 56px);
-          width: 100%;
-          max-width: 1120px;
-          margin-inline: auto;
-        }
-        .welcome-info-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: clamp(16px, 2vw, 24px);
-          align-items: stretch;
-        }
-        @media (max-width: 720px) {
-          .welcome-info-grid { grid-template-columns: 1fr; }
-        }
-        .welcome-info-cell {
-          display: flex;
-          align-items: flex-start;
-          gap: clamp(14px, 1.6vw, 20px);
-          min-height: 150px;
-          height: 100%;
-          padding: clamp(22px, 2.4vw, 30px);
-          border-radius: 24px;
-          background: rgba(255,255,255,0.06);
-          border: 1px solid rgba(168,216,224,0.18);
-          backdrop-filter: blur(14px);
-          -webkit-backdrop-filter: blur(14px);
-          transition: transform 250ms ease, background 250ms ease;
-        }
-        .welcome-info-cell:hover {
-          transform: translateY(-2px);
-          background: rgba(255,255,255,0.09);
-        }
-        .welcome-info-icon {
-          flex: 0 0 auto;
-          width: 44px; height: 44px;
-          border-radius: 12px;
-          display: grid; place-items: center;
-          background: linear-gradient(135deg, rgba(0,183,204,0.25), rgba(46,139,143,0.25));
-          color: #C5E4E8;
-          border: 1px solid rgba(168,216,224,0.22);
-        }
-        .welcome-info-icon svg { width: 22px; height: 22px; }
-        .welcome-info-label {
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          color: #A8D8E0;
-          margin: 0 0 4px;
-        }
-        .welcome-info-value {
-          font-family: 'Montserrat', 'Manrope', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-          font-weight: 700;
-          color: #fff;
-          font-size: clamp(15px, 1.5vw, 18px);
-          line-height: 1.35;
-          margin: 0;
-        }
-        .welcome-info-sub {
-          margin-top: 2px;
-          color: rgba(255,255,255,0.7);
-          font-size: 13px;
-          line-height: 1.5;
-        }
-        .welcome-qr-section {
-          margin-top: clamp(36px, 5vw, 48px);
-          width: 100%;
-          display: flex;
-          justify-content: center;
-        }
-        .welcome-qr-card {
-          position: relative;
-          width: 100%;
-          max-width: 460px;
-          padding: clamp(24px, 4vw, 36px);
-          border-radius: 28px;
-          background: rgba(255,255,255,0.92);
-          backdrop-filter: saturate(180%) blur(28px);
-          -webkit-backdrop-filter: saturate(180%) blur(28px);
-          border: 1px solid rgba(255,255,255,0.8);
-          box-shadow:
-            0 30px 80px rgba(0,0,0,0.25),
-            0 0 0 1px rgba(168,216,224,0.4),
-            0 0 60px rgba(0,183,204,0.18);
-          text-align: center;
-        }
-        .welcome-qr-header {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 10px;
-          color: #0D3B42;
-          margin-bottom: 18px;
-        }
-        .welcome-qr-header svg {
-          width: 22px; height: 22px;
-          color: #00B7CC;
-        }
-        .welcome-qr-title {
-          margin: 0;
-          font-family: 'Montserrat', 'Manrope', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-          font-weight: 700;
-          font-size: clamp(15px, 1.5vw, 17px);
-          letter-spacing: 0.01em;
-        }
-        .welcome-qr-frame {
-          position: relative;
-          width: clamp(220px, 50vw, 300px);
-          aspect-ratio: 1 / 1;
-          margin: 8px auto 4px;
-          padding: 14px;
-          border-radius: 22px;
-          background: linear-gradient(135deg, #fff 0%, #F5FAFB 100%);
-          border: 1.5px solid rgba(0,183,204,0.35);
-          box-shadow:
-            inset 0 0 0 1px rgba(255,255,255,1),
-            0 12px 32px rgba(0,183,204,0.18);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .welcome-qr-frame > div {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 100%;
-          max-width: 100%;
-        }
-        .welcome-features {
-          margin-top: clamp(28px, 4vw, 40px);
-          width: 100%;
-          max-width: 760px;
-          margin-inline: auto;
-        }
-        .welcome-features-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 12px;
-        }
-        @media (max-width: 720px) {
-          .welcome-features-grid { grid-template-columns: 1fr; }
-        }
-        .welcome-feature {
-          text-align: center;
-          padding: 18px 16px;
-          border-radius: 20px;
-          background: rgba(255,255,255,0.04);
-          border: 1px solid rgba(168,216,224,0.14);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
-          transition: background 250ms ease;
-        }
-        .welcome-feature:hover { background: rgba(255,255,255,0.08); }
-        .welcome-feature-icon {
-          width: 36px; height: 36px;
-          margin: 0 auto 8px;
+          right: calc(var(--u) * -2.08);
+          width: calc(var(--u) * 32.3);
           border-radius: 10px;
-          display: grid; place-items: center;
-          background: rgba(0,183,204,0.14);
-          color: #C5E4E8;
-          border: 1px solid rgba(168,216,224,0.22);
         }
-        .welcome-feature-icon svg { width: 18px; height: 18px; }
-        .welcome-feature-title {
-          margin: 0 0 4px;
-          font-family: 'Montserrat', 'Manrope', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+        .welcome-block-crimson {
+          top: calc(var(--u) * -2.08);
+          height: calc(var(--u) * 18.75);
+          background: #DD2746;
+        }
+        .welcome-block-gold {
+          bottom: calc(var(--u) * -2.08);
+          height: calc(var(--u) * 33.3);
+          background: #F6B31F;
+        }
+        .welcome-head {
+          position: absolute;
+          left: calc(var(--u) * 6.25);
+          top: calc(var(--u) * 4.17);
+          max-width: calc(var(--u) * 58);
+          display: flex;
+          align-items: center;
+          gap: calc(var(--u) * 1.04);
+        }
+        .welcome-logo {
+          height: calc(var(--u) * 3.75);
+          width: auto;
+          flex: none;
+        }
+        .welcome-meta {
+          min-width: 0;
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+          font-size: calc(var(--u) * 1.46);
+          line-height: 1.3;
           font-weight: 700;
-          font-size: 14px;
-          color: #fff;
+          color: #D6E2EA;
         }
-        .welcome-feature-desc {
+        .welcome-main {
+          position: absolute;
+          left: calc(var(--u) * 6.25);
+          top: calc(var(--u) * 15.6);
+          bottom: calc(var(--u) * 5.2);
+          width: calc(var(--u) * 56.25);
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: calc(var(--u) * 1.25);
+          overflow: hidden;
+        }
+        .welcome-script {
+          font-family: "SVN Cookies", Montserrat, cursive;
+          font-weight: 400;
+          font-size: calc(var(--u) * 5);
+          line-height: 1.1;
+          color: #F6B31F;
+        }
+        .welcome-name {
           margin: 0;
-          font-size: 12.5px;
-          color: rgba(255,255,255,0.66);
-          line-height: 1.5;
+          font-weight: 800;
+          line-height: 0.98;
+          letter-spacing: -0.045em;
+          color: #FFFFFF;
+          text-wrap: balance;
+          overflow-wrap: anywhere;
+          animation: welcome-rise 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .welcome-sub {
+          margin: 0;
+          font-size: calc(var(--u) * 2.08);
+          line-height: 1.3;
+          font-weight: 500;
+          color: #D6E2EA;
+          white-space: pre-line;
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+        .welcome-qr {
+          position: absolute;
+          right: calc(var(--u) * 5.2);
+          bottom: calc(var(--u) * 5.2);
+          width: calc(var(--u) * 21.9);
+          padding: calc(var(--u) * 1.67);
+          border-radius: 10px;
+          background: #FFFFFF;
+          color: #162D3C;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: calc(var(--u) * 1.04);
+        }
+        .welcome-qr-code { width: calc(var(--u) * 15.6); }
+        .welcome-qr-code > div > div {
+          max-width: none !important;
+          padding: 0;
+          border: 0;
+          border-radius: 0;
+        }
+        .welcome-qr-caption {
+          font-size: calc(var(--u) * 1.67);
+          line-height: 1.2;
+          font-weight: 800;
+          text-align: center;
+        }
+        @keyframes welcome-rise {
+          from { opacity: 0; transform: translateY(calc(var(--u) * 1.25)); }
+          to { opacity: 1; transform: none; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .welcome-backdrop::before,
-          .welcome-backdrop::after,
-          .welcome-leaves svg,
-          .animate-pulse { animation: none !important; }
+          .welcome-name { animation: none; }
         }
       `}</style>
     </div>

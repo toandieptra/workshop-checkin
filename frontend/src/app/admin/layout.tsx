@@ -14,9 +14,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <Suspense>
       <AdminLoadingProvider>
         <AuthProvider>
-          <div className="min-h-screen bg-surface-muted">
+          <div className="min-h-screen bg-surface-muted md:flex">
             <AdminNav />
-            <main>{children}</main>
+            <main className="min-w-0 flex-1">{children}</main>
           </div>
         </AuthProvider>
       </AdminLoadingProvider>

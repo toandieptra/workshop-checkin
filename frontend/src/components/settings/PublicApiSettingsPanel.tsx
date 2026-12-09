@@ -157,7 +157,7 @@ export default function PublicApiSettingsPanel() {
         <p className="mt-1 text-sm text-amber-800">Khóa bí mật chỉ hiển thị một lần. Hệ thống không thể khôi phục lại sau khi đóng.</p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <code className="min-w-0 flex-1 overflow-x-auto rounded-md border border-amber-200 bg-white px-3 py-2 text-sm text-ink">{secret}</code>
-          <button type="button" onClick={copySecret} className="rounded-md bg-brand-accent px-4 py-2 text-sm font-bold text-white">{copied ? "Đã sao chép ✓" : "Sao chép"}</button>
+          <button type="button" onClick={copySecret} className="rounded-md bg-brand-accent px-4 py-2 text-sm font-bold text-ink">{copied ? "Đã sao chép ✓" : "Sao chép"}</button>
           <button type="button" onClick={() => { setSecret(""); setCopied(false); }} className="rounded-md border border-line bg-white px-4 py-2 text-sm font-bold text-ink">Đã lưu</button>
         </div>
       </div>}
@@ -167,13 +167,13 @@ export default function PublicApiSettingsPanel() {
       <form onSubmit={createKey} className="rounded-lg border border-line bg-white p-5 shadow-sm">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div><h3 className="font-heading text-lg font-bold text-ink">Tạo API key</h3><p className="mt-1 text-sm text-muted">Mặc định giới hạn 120 request mỗi phút cho mỗi key.</p></div>
-          <a href="/api/public/v1/docs" target="_blank" rel="noreferrer" className="text-sm font-bold text-brand-accent hover:underline">Mở Swagger Docs ↗</a>
+          <a href="/api/public/v1/docs" target="_blank" rel="noreferrer" className="text-sm font-bold text-brand-link hover:underline">Mở Swagger Docs ↗</a>
         </div>
         <label className="mt-4 block text-sm font-semibold text-ink">Tên tích hợp<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} placeholder="Ví dụ: CRM Production" className="mt-1 block min-h-11 w-full rounded-md border border-line px-3 outline-none focus:border-brand-accent" /></label>
         <fieldset className="mt-4"><legend className="text-sm font-semibold text-ink">Quyền truy cập</legend><div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {data.available_scopes.map((scope) => <label key={scope} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-line px-3 py-2 text-sm text-ink"><input type="checkbox" checked={scopes.has(scope)} onChange={() => setScopes((current) => { const next = new Set(current); next.has(scope) ? next.delete(scope) : next.add(scope); return next; })} className="h-4 w-4 accent-brand-accent" /><span><span className="block font-semibold">{SCOPE_LABELS[scope] || scope}</span><code className="text-xs text-muted">{scope}</code></span></label>)}
+          {data.available_scopes.map((scope) => <label key={scope} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-line px-3 py-2 text-sm text-ink"><input type="checkbox" checked={scopes.has(scope)} onChange={() => setScopes((current) => { const next = new Set(current); next.has(scope) ? next.delete(scope) : next.add(scope); return next; })} className="h-[18px] w-[18px] accent-brand-accent" /><span><span className="block font-semibold">{SCOPE_LABELS[scope] || scope}</span><code className="text-xs text-muted">{scope}</code></span></label>)}
         </div></fieldset>
-        <button disabled={creating || !name.trim() || scopes.size === 0} className="mt-4 min-h-11 rounded-md bg-brand-accent px-5 text-sm font-bold text-white disabled:opacity-50">{creating ? "Đang tạo..." : "Tạo API key"}</button>
+        <button disabled={creating || !name.trim() || scopes.size === 0} className="mt-4 min-h-11 rounded-md bg-brand-accent px-5 text-sm font-bold text-ink disabled:opacity-50">{creating ? "Đang tạo..." : "Tạo API key"}</button>
       </form>
 
       <div className="overflow-hidden rounded-lg border border-line bg-white shadow-sm">

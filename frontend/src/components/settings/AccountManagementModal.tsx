@@ -196,7 +196,7 @@ export default function AccountManagementModal({ state, roles, onClose, onSaved 
             <fieldset disabled={saving || workshopsLoading || Boolean(workshopsError)} className="min-w-0">
               <legend className="text-sm font-semibold">Workshop</legend>
               <label className={`mt-1 flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-sm ${allWorkshops ? "border-brand bg-brand/5" : "border-line"}`}>
-                <input type="checkbox" checked={allWorkshops} onChange={(event) => setAllWorkshops(event.target.checked)} className="h-4 w-4 accent-brand" />
+                <input type="checkbox" checked={allWorkshops} onChange={(event) => setAllWorkshops(event.target.checked)} className="h-[18px] w-[18px] accent-brand" />
                 <span><span className="block font-semibold">Tất cả workshop</span><span className="block text-xs font-normal text-muted">Kể cả workshop tạo sau trong thời gian được cấp.</span></span>
               </label>
               {!allWorkshops && <div className="mt-2 overflow-hidden rounded-md border border-line">
@@ -211,7 +211,7 @@ export default function AccountManagementModal({ state, roles, onClose, onSaved 
                     .sort((a, b) => Number(initialWorkshopIds.includes(b.id)) - Number(initialWorkshopIds.includes(a.id)))
                     .map((workshop) => <li key={workshop.id}>
                       <label className="flex cursor-pointer items-center gap-3 px-3 py-1.5 text-sm font-normal hover:bg-surface-muted">
-                        <input type="checkbox" checked={workshopIds.includes(workshop.id)} onChange={(event) => setWorkshopIds((current) => event.target.checked ? [...current, workshop.id] : current.filter((id) => id !== workshop.id))} className="h-4 w-4 shrink-0 accent-brand" />
+                        <input type="checkbox" checked={workshopIds.includes(workshop.id)} onChange={(event) => setWorkshopIds((current) => event.target.checked ? [...current, workshop.id] : current.filter((id) => id !== workshop.id))} className="h-[18px] w-[18px] shrink-0 accent-brand" />
                         <span className="min-w-0 break-words">{workshop.name}</span>
                       </label>
                     </li>)}

@@ -70,10 +70,10 @@ export default function CatalogPage() {
   const kindLabel = tab === "recipes" ? "công thức" : "sản phẩm";
 
   return (
-    <div className="px-3 py-3 pb-20 sm:p-6 md:flex md:h-[calc(var(--admin-vh)_-_3.5rem)] md:flex-col md:pb-px">
+    <div className="px-3 py-3 pb-20 sm:p-6 md:flex md:h-[calc(var(--admin-vh)_-_var(--admin-top))] md:flex-col md:pb-px">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between md:shrink-0">
         <div>
-          <h1 className="text-2xl font-bold text-brand-teal">Sản phẩm &amp; công thức</h1>
+          <h1 className="text-[32px] font-extrabold leading-10 tracking-tight text-navy">Sản phẩm &amp; công thức</h1>
           <p className="mt-1 text-sm text-muted">Danh mục dùng chung cho mọi workshop. Mỗi khảo sát chọn món từ đây — không tạo bản sao.</p>
         </div>
         {canManage && tab !== "categories" && (
@@ -132,8 +132,8 @@ export default function CatalogPage() {
                 {rows.map((r) => (
                   <tr key={r.id} className="cursor-pointer border-t border-line hover:bg-surface-muted/60" onClick={() => setEditing(r)}>
                     <td className="px-3 py-2">
-                      {r.images[0] ? <img src={r.images[0].thumb_url} alt="" className="h-12 w-12 rounded object-cover" style={{ objectPosition: `center ${r.images[0].focus_y}%` }} />
-                        : <div className="grid h-12 w-12 place-items-center rounded bg-surface-muted text-[10px] text-muted">Chưa ảnh</div>}
+                      {r.images[0] ? <img src={r.images[0].thumb_url} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 rounded object-cover" style={{ objectPosition: `center ${r.images[0].focus_y}%` }} />
+                        : <div className="grid h-12 w-12 place-items-center rounded bg-surface-muted text-xs text-muted">Chưa ảnh</div>}
                     </td>
                     <td className="px-3 py-2 font-semibold text-brand-teal">
                       <button type="button" className="text-left hover:underline" onClick={(e) => { e.stopPropagation(); setEditing(r); }}>{r.name}</button>
@@ -188,7 +188,7 @@ function CategoryManager({ categories, canManage, onChange, onMessage }: {
           {!c.is_active && <span className="rounded-full bg-surface-muted px-2 text-xs text-muted">Tạm ẩn</span>}
           {canManage && (
             <>
-              <button type="button" className="min-h-10 px-2 text-sm text-brand-accent hover:underline" onClick={() => { setEditId(c.id); setEditName(c.name); }}>Sửa</button>
+              <button type="button" className="min-h-10 px-2 text-sm text-brand-link hover:underline" onClick={() => { setEditId(c.id); setEditName(c.name); }}>Sửa</button>
               <button type="button" className="min-h-10 px-2 text-sm text-muted hover:underline" onClick={() => run(() => catalogApi.updateCategory(c.id, { is_active: !c.is_active }), c.is_active ? "Đã ẩn danh mục" : "Đã hiện danh mục")}>{c.is_active ? "Ẩn" : "Hiện"}</button>
               <button type="button" className="min-h-10 px-2 text-sm text-error hover:underline" onClick={() => { if (window.confirm(`Xoá danh mục “${c.name}”?`)) void run(() => catalogApi.deleteCategory(c.id), "Đã xoá danh mục"); }}>Xoá</button>
             </>
@@ -347,7 +347,7 @@ function EntryEditor({ kind, entry, categories, products, canManage, onClose, on
               {entry && canManage && (
                 <>
                   <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => void upload(e.target.files)} />
-                  <button type="button" disabled={busy || images.length >= 12} onClick={() => fileRef.current?.click()} className="min-h-10 rounded-md border border-brand px-3 text-sm font-semibold text-brand-accent disabled:opacity-50">{busy ? "Đang xử lý…" : "+ Tải ảnh"}</button>
+                  <button type="button" disabled={busy || images.length >= 12} onClick={() => fileRef.current?.click()} className="min-h-10 rounded-md border border-brand px-3 text-sm font-semibold text-brand-link disabled:opacity-50">{busy ? "Đang xử lý…" : "+ Tải ảnh"}</button>
                 </>
               )}
             </div>
@@ -357,8 +357,8 @@ function EntryEditor({ kind, entry, categories, products, canManage, onClose, on
               {images.map((img, i) => (
                 <li key={img.id} className="overflow-hidden rounded-md border border-line">
                   <div className="relative aspect-[1/1.05] bg-surface-muted">
-                    <img src={img.thumb_url} alt={img.alt || ""} className="h-full w-full object-cover" style={{ objectPosition: `center ${img.focus_y}%` }} />
-                    {i === 0 && <span className="absolute left-1 top-1 rounded bg-brand-teal px-1.5 text-[10px] font-semibold text-white">Ảnh chính</span>}
+                    <img src={img.thumb_url} alt={img.alt || ""} loading="lazy" decoding="async" className="h-full w-full object-cover" style={{ objectPosition: `center ${img.focus_y}%` }} />
+                    {i === 0 && <span className="absolute left-1 top-1 rounded bg-brand-teal px-1.5 text-xs font-semibold text-white">Ảnh chính</span>}
                   </div>
                   {canManage && (
                     <div className="space-y-1 p-2 text-xs">
@@ -371,7 +371,7 @@ function EntryEditor({ kind, entry, categories, products, canManage, onClose, on
                       </label>
                       <div className="flex justify-between">
                         <button type="button" disabled={i === 0} onClick={() => void move(i, -1)} className="min-h-8 px-1 disabled:opacity-30" aria-label="Đưa lên trước">←</button>
-                        {i !== 0 && <button type="button" onClick={() => void move(i, -i)} className="min-h-8 px-1 text-brand-accent">Đặt làm chính</button>}
+                        {i !== 0 && <button type="button" onClick={() => void move(i, -i)} className="min-h-8 px-1 text-brand-link">Đặt làm chính</button>}
                         <button type="button" disabled={i === images.length - 1} onClick={() => void move(i, 1)} className="min-h-8 px-1 disabled:opacity-30" aria-label="Đưa ra sau">→</button>
                         <button type="button" onClick={async () => {
                           if (!window.confirm("Xoá ảnh này?")) return;

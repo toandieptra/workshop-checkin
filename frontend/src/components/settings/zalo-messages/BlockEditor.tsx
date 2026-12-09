@@ -312,7 +312,7 @@ export default function BlockEditor({
                       );
                       setVariableSearch("");
                     }}
-                    className="rounded-full border border-brand px-3 py-1.5 font-semibold text-brand transition hover:bg-brand/5"
+                    className="rounded-full border border-brand px-3 py-1.5 font-semibold text-brand-link transition hover:bg-brand/5"
                   >
                     Chèn biến{" "}
                     <span className="ml-1 rounded-full bg-brand/10 px-1.5">
@@ -344,7 +344,7 @@ export default function BlockEditor({
                         );
                         return items.length ? (
                           <div key={group} className="mb-2">
-                            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted">
+                            <div className="px-2 py-1 text-xs font-bold uppercase tracking-wider text-muted">
                               {group}
                             </div>
                             {items.map((variable) => (
@@ -362,7 +362,7 @@ export default function BlockEditor({
                                   <span className="block truncate text-xs font-semibold text-ink">
                                     {variable.label}
                                   </span>
-                                  <code className="text-[11px] text-brand">
+                                  <code className="text-xs text-brand-link">
                                     {variable.key}
                                   </code>
                                 </button>
@@ -373,7 +373,7 @@ export default function BlockEditor({
                                       variable.key,
                                     )
                                   }
-                                  className="mr-1 rounded border border-line px-2 py-1 text-[10px] transition hover:bg-surface-muted"
+                                  className="mr-1 rounded border border-line px-2 py-1 text-xs transition hover:bg-surface-muted"
                                   aria-label={`Sao chép ${variable.key}`}
                                 >
                                   Copy
@@ -435,12 +435,12 @@ export default function BlockEditor({
                       <button
                         type="button"
                         onClick={() => addImageUrl(block)}
-                        className="rounded-md border border-brand px-3 text-xs font-semibold text-brand transition hover:bg-brand/5"
+                        className="rounded-md border border-brand px-3 text-xs font-semibold text-brand-link transition hover:bg-brand/5"
                       >
                         Thêm URL
                       </button>
                     </div>
-                    <label className="inline-flex cursor-pointer rounded-md border border-brand px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand/5">
+                    <label className="inline-flex cursor-pointer rounded-md border border-brand px-3 py-2 text-xs font-semibold text-brand-link transition hover:bg-brand/5">
                       {uploadingId === block.id
                         ? uploadProgress || "Đang tải..."
                         : "Tải nhiều ảnh lên"}
@@ -478,7 +478,7 @@ export default function BlockEditor({
                 {block.type === "video" && (
                   <div className="flex items-center gap-3">
                     <span className="text-xs text-muted">hoặc</span>
-                    <label className="cursor-pointer rounded-md border border-brand px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand/5">
+                    <label className="cursor-pointer rounded-md border border-brand px-3 py-2 text-xs font-semibold text-brand-link transition hover:bg-brand/5">
                       {uploadingId === block.id ? "Đang tải..." : "Tải file lên"}
                       <input
                         type="file"
@@ -514,7 +514,7 @@ export default function BlockEditor({
                         className="mt-1 min-h-10 w-full rounded-md border border-line px-3 text-sm outline-none focus:border-brand"
                       />
                     </label>
-                    <label className="inline-flex cursor-pointer rounded-md border border-brand px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand/5">
+                    <label className="inline-flex cursor-pointer rounded-md border border-brand px-3 py-2 text-xs font-semibold text-brand-link transition hover:bg-brand/5">
                       {uploadingId === `${block.id}-thumbnail`
                         ? "Đang tải thumbnail..."
                         : "Tải thumbnail lên"}
@@ -552,7 +552,7 @@ export default function BlockEditor({
               type="button"
               disabled={type !== "text" && mediaCount(blocks) >= MAX_MEDIA_COUNT}
               onClick={() => onChange([...blocks, emptyBlock(type)])}
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md border border-dashed border-brand px-2 text-xs font-semibold text-brand transition hover:bg-brand/5 disabled:opacity-40"
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md border border-dashed border-brand px-2 text-xs font-semibold text-brand-link transition hover:bg-brand/5 disabled:opacity-40"
             >
               <Icon className="h-4 w-4" aria-hidden />
               {blockTypeLabel(type)}

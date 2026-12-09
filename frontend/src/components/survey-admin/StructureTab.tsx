@@ -143,7 +143,7 @@ export default function StructureTab({ workshopId, survey, canManage, onSaved, o
             {canManage && (
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={buildFromCategories} disabled={!items.length} className="min-h-10 rounded-md border border-line px-3 disabled:opacity-40">Tạo nhóm theo danh mục</button>
-                <button type="button" onClick={() => addGroup(null)} className="min-h-10 rounded-md border border-brand px-3 font-semibold text-brand-accent">+ Nhóm</button>
+                <button type="button" onClick={() => addGroup(null)} className="min-h-10 rounded-md border border-brand px-3 font-semibold text-brand-link">+ Nhóm</button>
               </div>
             )}
           </div>
@@ -173,13 +173,13 @@ export default function StructureTab({ workshopId, survey, canManage, onSaved, o
             if (!rows.length && sec.key === null) return null;
             return (
               <div key={sec.key || "none"} className="mb-3">
-                <h3 className={`mb-1 text-xs font-bold uppercase tracking-wide text-brand-accent ${sec.depth ? "pl-4" : ""}`}>{sec.title} · {rows.length}</h3>
+                <h3 className={`mb-1 text-xs font-bold uppercase tracking-wide text-brand-link ${sec.depth ? "pl-4" : ""}`}>{sec.title} · {rows.length}</h3>
                 {!rows.length && <p className="pl-4 text-xs text-muted">Chưa có món.</p>}
                 <ul className="divide-y divide-line rounded-md border border-line">
                   {rows.map(({ it, index }) => (
                     <li key={`${it.item_type}:${it.source_id}`} className="flex flex-wrap items-center gap-2 p-2">
-                      {it.image_override_url || it.thumb_url ? <img src={it.image_override_url || it.thumb_url || ""} alt="" className="h-10 w-10 rounded object-cover" />
-                        : <span className="grid h-10 w-10 place-items-center rounded bg-surface-muted text-[9px] text-muted">Chưa ảnh</span>}
+                      {it.image_override_url || it.thumb_url ? <img src={it.image_override_url || it.thumb_url || ""} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 rounded object-cover" />
+                        : <span className="grid h-10 w-10 place-items-center rounded bg-surface-muted text-xs text-muted">Chưa ảnh</span>}
                       <div className="min-w-[160px] flex-1">
                         <input value={it.display_name ?? ""} placeholder={it.catalog_name} disabled={!canManage} aria-label={`Tên hiển thị cho ${it.catalog_name}`}
                           onChange={(e) => { setItems(items.map((x, i) => (i === index ? { ...x, display_name: e.target.value || null } : x))); touch(); }}
@@ -233,15 +233,15 @@ export default function StructureTab({ workshopId, survey, canManage, onSaved, o
                 {categories.filter((c) => !c.parent_id).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
-            <button type="button" onClick={addAllVisible} className="mb-2 min-h-9 text-brand-accent hover:underline">+ Thêm tất cả {visiblePool.filter((p) => !used.has(`${p.item_type}:${p.source_id}`)).length} món đang lọc</button>
+            <button type="button" onClick={addAllVisible} className="mb-2 min-h-9 text-brand-link hover:underline">+ Thêm tất cả {visiblePool.filter((p) => !used.has(`${p.item_type}:${p.source_id}`)).length} món đang lọc</button>
             <ul className="max-h-[52vh] divide-y divide-line overflow-y-auto rounded-md border border-line">
               {visiblePool.map((p) => {
                 const added = used.has(`${p.item_type}:${p.source_id}`);
                 return (
                   <li key={`${p.item_type}:${p.source_id}`} className="flex items-center gap-2 p-2">
-                    {p.thumb_url ? <img src={p.thumb_url} alt="" className="h-9 w-9 rounded object-cover" /> : <span className="h-9 w-9 rounded bg-surface-muted" />}
+                    {p.thumb_url ? <img src={p.thumb_url} alt="" width={36} height={36} loading="lazy" decoding="async" className="h-9 w-9 rounded object-cover" /> : <span className="h-9 w-9 rounded bg-surface-muted" />}
                     <div className="min-w-0 flex-1"><div className="truncate font-semibold">{p.name}</div><div className="text-xs text-muted">{p.item_type === "recipe" ? "Công thức" : "Sản phẩm"}{p.category_id ? ` · ${catName(p.category_id)}` : ""}</div></div>
-                    <button type="button" disabled={added} onClick={() => addItem(p)} className="min-h-9 rounded-md border border-brand px-2 text-xs font-semibold text-brand-accent disabled:border-line disabled:text-muted">{added ? "Đã thêm" : "+ Thêm"}</button>
+                    <button type="button" disabled={added} onClick={() => addItem(p)} className="min-h-9 rounded-md border border-brand px-2 text-xs font-semibold text-brand-link disabled:border-line disabled:text-muted">{added ? "Đã thêm" : "+ Thêm"}</button>
                   </li>
                 );
               })}

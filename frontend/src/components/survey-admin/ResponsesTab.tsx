@@ -45,7 +45,7 @@ export default function ResponsesTab({ workshopId, canManage }: { workshopId: st
           <option value="any">Mọi trạng thái quà</option><option value="issued">Chưa nhận quà</option><option value="redeemed">Đã nhận quà</option><option value="none">Không có quà</option>
         </select>
         <label className="flex min-h-10 items-center gap-2"><input type="checkbox" checked={includeInvalid} onChange={(e) => setIncludeInvalid(e.target.checked)} />Gồm phiếu đã loại</label>
-        <a href={surveyAdminApi.exportUrl(workshopId, includeInvalid ? { include_invalid: "true" } : {})} className="flex min-h-10 items-center rounded-md border border-brand px-3 font-semibold text-brand-accent">Xuất Excel</a>
+        <a href={surveyAdminApi.exportUrl(workshopId, includeInvalid ? { include_invalid: "true" } : {})} className="flex min-h-10 items-center rounded-md border border-brand px-3 font-semibold text-brand-link">Xuất Excel</a>
       </div>
       {error && <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-error">{error}</div>}
       <div className="admin-table-scroll overflow-x-auto rounded-md border border-line bg-surface">
@@ -117,7 +117,7 @@ function ResponseDialog({ detail, canManage, onClose, onToggleValid }: { detail:
         </div>
         {canManage && (
           <div className="border-t border-line px-5 py-3">
-            <button type="button" onClick={onToggleValid} className={`min-h-11 rounded-md border px-4 font-semibold ${detail.is_valid ? "border-red-200 text-error" : "border-brand text-brand-accent"}`}>
+            <button type="button" onClick={onToggleValid} className={`min-h-11 rounded-md border px-4 font-semibold ${detail.is_valid ? "border-red-200 text-error" : "border-brand text-brand-link"}`}>
               {detail.is_valid ? "Loại khỏi thống kê" : "Khôi phục vào thống kê"}
             </button>
           </div>

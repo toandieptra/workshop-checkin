@@ -1,6 +1,5 @@
 "use client";
 
-import { Kanit } from "next/font/google";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminGate from "@/components/AdminGate";
 import LandingRenderer from "@/components/landing/LandingRenderer";
@@ -18,13 +17,6 @@ import {
   type WorkshopAdmin,
 } from "@/lib/api";
 import { formatEventDate } from "@/lib/date-format";
-
-const kanit = Kanit({
-  subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  display: "swap",
-  variable: "--font-kanit",
-});
 
 export const dynamic = "force-dynamic";
 
@@ -63,11 +55,11 @@ function PreviewContent({ id }: { id: string }) {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  // Nền tối cho iframe (tránh lộ màu body của app khi overscroll)
+  // Nền trắng cho iframe (tránh lộ màu body của app khi overscroll)
   useEffect(() => {
     const body = document.body;
     const prevBg = body.style.background;
-    body.style.background = "#0C0C0C";
+    body.style.background = "#FFFFFF";
     return () => {
       body.style.background = prevBg;
     };
@@ -104,7 +96,7 @@ function PreviewContent({ id }: { id: string }) {
   };
 
   return (
-    <div className={`ws-landing ${kanit.variable}`}>
+    <div className="ws-landing">
       <LandingRenderer content={content} meta={meta} onRegister={onRegister} />
     </div>
   );

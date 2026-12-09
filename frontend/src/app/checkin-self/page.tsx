@@ -14,17 +14,17 @@ import {
 } from "@/lib/api";
 import { formatEventDateTime, shortLocation } from "@/lib/date-format";
 
-/** Ô số người với nút −/+ lớn, dễ bấm trên điện thoại tại quầy check-in. */
+/** Ô số người với nút −/+ lớn (64px), dễ bấm trên điện thoại tại quầy check-in. */
 function CountStepper({ id, value, onChange, label }: { id: string; value: number; onChange: (value: number) => void; label: string }) {
   const set = (next: number) => onChange(Number.isFinite(next) ? Math.max(1, Math.floor(next)) : 1);
   return (
-    <div className="grid min-h-[52px] grid-cols-[52px_minmax(0,1fr)_52px] overflow-hidden rounded-[14px] border-[1.5px] border-line bg-white transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10">
+    <div className="grid h-16 grid-cols-[64px_minmax(0,1fr)_64px] items-stretch rounded-md border border-border-strong bg-white transition-[border-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:border-navy motion-reduce:transition-none">
       <button
         type="button"
         aria-label={`Giảm ${label}`}
         disabled={value <= 1}
         onClick={() => set(value - 1)}
-        className="grid place-items-center text-2xl font-semibold text-brand-teal transition active:bg-brand/10 disabled:opacity-30"
+        className="grid place-items-center rounded-l-md text-[28px] font-semibold leading-none text-navy transition-[background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-muted active:bg-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-link disabled:cursor-not-allowed disabled:text-border-strong disabled:hover:bg-transparent motion-reduce:transition-none"
       >
         −
       </button>
@@ -36,13 +36,13 @@ function CountStepper({ id, value, onChange, label }: { id: string; value: numbe
         step={1}
         value={value}
         onChange={(e) => set(Number(e.target.value))}
-        className="min-w-0 border-x border-line bg-white px-2 py-3 text-center font-mono text-lg font-medium text-brand-teal focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="min-w-0 bg-transparent text-center text-[32px] font-extrabold tabular-nums text-ink focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <button
         type="button"
         aria-label={`Tăng ${label}`}
         onClick={() => set(value + 1)}
-        className="grid place-items-center text-2xl font-semibold text-brand-teal transition active:bg-brand/10"
+        className="grid place-items-center rounded-r-md text-[28px] font-semibold leading-none text-navy transition-[background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-muted active:bg-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-link motion-reduce:transition-none"
       >
         +
       </button>
@@ -90,8 +90,8 @@ function normalizePhone(raw: string): string {
 export default function CheckinSelfPage() {
   return (
     <Suspense fallback={
-      <main className="min-h-screen flex items-center justify-center bg-surface-muted p-4">
-        <div className="text-muted">Đang tải…</div>
+      <main className="flex min-h-dvh items-center justify-center bg-white p-4 font-sans">
+        <div className="text-base text-muted">Đang tải…</div>
       </main>
     }>
       <CheckinSelfInner />
@@ -245,155 +245,177 @@ function CheckinSelfInner() {
 
   if (step === "loading") {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-surface-muted p-4">
-        <div className="text-muted">Đang tải…</div>
+      <main className="flex min-h-dvh items-center justify-center bg-white p-4 font-sans">
+        <div className="text-base text-muted">Đang tải…</div>
       </main>
     );
   }
 
+  const wsName = workshop?.name || "Workshop";
+  const wsLabel = /^workshop\b/i.test(wsName) ? wsName : `Workshop ${wsName}`;
+  const wsMeta = workshop?.event_date
+    ? `${formatEventDateTime(workshop.event_date, workshop.event_time, true)}${workshop.location ? ` · ${shortLocation(workshop.location)}` : ""}`
+    : "";
+  // Lời chào trên dải màu đầu trang; bước thành công / lỗi đặt tiêu đề trong thân trang.
+  const heading =
+    step === "phone" ? "Chào anh/chị, mình check-in nhé"
+    : step === "confirm" && guest ? (guest.checkin_status === "checked_in" ? `Chào ${guest.full_name}` : `Chào ${guest.full_name}, mình check-in nhé`)
+    : step === "register" ? (otherWorkshop ? "Đăng ký tham gia workshop này" : "Số điện thoại chưa có trong danh sách")
+    : step === "wrong_workshop" ? "Số điện thoại đã đăng ký workshop khác"
+    : null;
+
+  const ease = "duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
+  const primaryBtn = `flex min-h-[60px] w-full items-center justify-center rounded-md bg-navy px-5 text-lg font-bold text-white transition-[background-color] ${ease} hover:bg-navy-2 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-link disabled:cursor-not-allowed disabled:bg-line disabled:text-muted`;
+  const linkBtn = `flex min-h-11 w-full items-center justify-center rounded-md px-3 text-base font-semibold text-brand-link transition-[color] ${ease} hover:text-navy focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-link`;
+  const textInput = `h-14 w-full rounded-md border border-border-strong bg-white px-4 text-ink placeholder:text-muted transition-[border-color,box-shadow] ${ease} focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy`;
+  const row = "flex items-baseline justify-between gap-4 border-b border-line py-3.5";
+
   return (
-    <main className="min-h-screen bg-surface-muted">
-      <div className="max-w-md mx-auto p-4 sm:p-6">
-        {/* Header */}
-        <div className="mb-6 text-center">
-          <div className="text-brand text-[10px] font-semibold tracking-widest">
-            HI SWEETIE VIỆT NAM
+    <main className="flex min-h-dvh flex-col bg-white font-sans text-ink">
+      {/* Dải đầu trang: logo + workshop + lời chào */}
+      <header className="bg-brand text-navy">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-5 pb-7 pt-5">
+          <div className="flex items-center gap-2.5">
+            <img src="/brand/lermao-logo.png" alt="Logo LerMao" width={40} height={38} className="h-[38px] w-10 shrink-0 object-contain" />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold leading-5">{wsLabel}</div>
+              {wsMeta && <div className="truncate text-[13px] font-medium leading-[18px]">{wsMeta}</div>}
+            </div>
           </div>
-          <h1 className="text-xl font-bold text-brand-teal mt-1">
-            {workshop?.name || "Workshop"}
-          </h1>
-          {workshop?.event_date && (
-            <div className="text-xs text-muted mt-0.5">{formatEventDateTime(workshop.event_date, workshop.event_time, true)}{workshop.location ? ` · ${shortLocation(workshop.location)}` : ""}</div>
+          {heading && (
+            <h1 className="m-0 text-[32px] font-extrabold leading-9 tracking-[-0.03em] [overflow-wrap:anywhere]">{heading}</h1>
           )}
         </div>
+      </header>
 
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pb-8 pt-6">
         {/* Error banner */}
-        {errMsg && (
-          <div id="checkin-error" role="alert" className="mb-3 p-3 bg-red-50 border border-red-200 text-red-700 rounded text-sm">
+        {errMsg && step !== "error" && (
+          <div id="checkin-error" role="alert" className="rounded-md border border-error bg-[#FDECEF] px-4 py-3 text-[15px] leading-[22px] text-ink">
             {errMsg}
           </div>
         )}
 
         {/* ───── Step: phone ───── */}
         {step === "phone" && (
-          <form className="bg-surface rounded-lg border border-line p-5 space-y-4" onSubmit={(event) => { event.preventDefault(); void handleLookup(); }}>
-            <div>
-              <label htmlFor="checkin-phone" className="text-base font-semibold text-ink">Nhập số điện thoại đã đăng ký</label>
-              <div id="checkin-phone-hint" className="text-xs text-muted mt-1">
-                Hệ thống sẽ tìm trong danh sách của <b>{workshop?.name}</b>.
+          <form className="flex flex-1 flex-col gap-6" onSubmit={(event) => { event.preventDefault(); void handleLookup(); }}>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="checkin-phone" className="text-base font-bold leading-[22px] text-ink">Nhập số điện thoại đã đăng ký</label>
+              <input
+                id="checkin-phone"
+                ref={phoneRef}
+                name="phone"
+                type="tel"
+                autoFocus
+                inputMode="tel"
+                autoComplete="tel"
+                aria-invalid={Boolean(errMsg)}
+                aria-describedby={errMsg ? "checkin-phone-hint checkin-error" : "checkin-phone-hint"}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="0909 123 456"
+                className={`${textInput} text-xl font-semibold tabular-nums aria-[invalid=true]:border-error`}
+              />
+              <div id="checkin-phone-hint" className="text-sm leading-5 text-muted">
+                Hệ thống sẽ tìm trong danh sách của <b className="font-semibold text-ink">{workshop?.name}</b>.
               </div>
             </div>
-            <input
-              id="checkin-phone"
-              ref={phoneRef}
-              name="phone"
-              type="tel"
-              autoFocus
-              inputMode="tel"
-              autoComplete="tel"
-              aria-invalid={Boolean(errMsg)}
-              aria-describedby={errMsg ? "checkin-phone-hint checkin-error" : "checkin-phone-hint"}
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="0909 123 456"
-              className="w-full border border-line rounded-md px-4 py-3 text-lg font-mono focus:outline-none focus:ring-2 focus:ring-brand"
-            />
-            <button
-              type="submit"
-              disabled={!phone.trim()}
-              className="w-full bg-brand text-brand-teal font-semibold py-3 rounded-md disabled:opacity-50"
-            >
-              Tiếp tục
-            </button>
+            <div className="mt-auto">
+              <button type="submit" disabled={!phone.trim()} className={primaryBtn}>
+                Tiếp tục
+              </button>
+            </div>
           </form>
         )}
 
         {/* ───── Step: confirm (tìm thấy khách) ───── */}
         {step === "confirm" && guest && (
-          <div className="bg-surface rounded-lg border border-line p-5 space-y-4">
-            <div>
-              <div className="text-base font-semibold text-green-700">
-                Xin chào {guest.full_name}
+          <div className="flex flex-1 flex-col gap-6">
+            <dl className="m-0 text-base leading-[22px]">
+              <div className={`${row} pt-0`}>
+                <dt className="text-muted">Họ tên</dt>
+                <dd className="m-0 text-right font-bold [overflow-wrap:anywhere]">{guest.full_name}</dd>
               </div>
-              {guest.company && (
-                <div className="text-xs text-muted mt-1">
-                  Công ty: <b>{guest.company}</b>
+              {phone && (
+                <div className={row}>
+                  <dt className="text-muted">Số điện thoại</dt>
+                  <dd className="m-0 text-right font-bold tabular-nums">{phone}</dd>
                 </div>
               )}
-              <div className="text-xs text-muted">
-                Số vé đăng ký: <b>{guest.party_size}</b>
+              {guest.company && (
+                <div className={row}>
+                  <dt className="text-muted">Công ty</dt>
+                  <dd className="m-0 text-right font-bold [overflow-wrap:anywhere]">{guest.company}</dd>
+                </div>
+              )}
+              <div className={row}>
+                <dt className="text-muted">Đã đăng ký</dt>
+                <dd className="m-0 text-right font-bold tabular-nums">{guest.party_size} người</dd>
               </div>
-              {guest.checkin_status === "checked_in" && (
-                <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 text-xs text-yellow-800 rounded">
-                  Bạn đã check-in lúc{" "}
+            </dl>
+
+            {guest.checkin_status === "checked_in" && (
+              <p className="m-0 rounded-md bg-surface-muted px-4 py-3 text-[15px] leading-[22px] text-ink">
+                Bạn đã check-in lúc{" "}
+                <b className="tabular-nums">
                   {guest.checked_in_at
                     ? new Date(guest.checked_in_at).toLocaleString("vi-VN")
                     : "trước đó"}
-                  . Có thể cộng thêm số người bên dưới.
-                </div>
-              )}
-            </div>
+                </b>
+                . Có thể cộng thêm số người bên dưới.
+              </p>
+            )}
 
             {guest.checkin_status !== "checked_in" ? (
               <>
-                <div>
-                  <label htmlFor="checkin-actual" className="block text-sm font-medium text-ink mb-1">
-                    Số người tham gia thực tế
+                <div className="flex flex-col gap-3">
+                  <label htmlFor="checkin-actual" className="text-base font-bold leading-[22px] text-ink">
+                    Hôm nay có bao nhiêu người đến?
                   </label>
                   <CountStepper id="checkin-actual" value={actual} onChange={setActual} label="số người tham gia thực tế" />
-                  <div className="text-xs text-muted mt-1">
-                    (Mặc định = số vé đăng ký)
-                  </div>
                 </div>
-                <button
-                  onClick={handleConfirmCheckin}
-                  className="w-full bg-green-600 text-white font-semibold py-3 rounded-md"
-                >
-                  Check-in
-                </button>
+                <div className="mt-auto flex flex-col gap-3">
+                  <button type="button" onClick={handleConfirmCheckin} className={primaryBtn}>
+                    Check-in {Math.max(1, Math.floor(actual) || 1)} người
+                  </button>
+                  <button type="button" onClick={resetKiosk} className={linkBtn}>
+                    Nhập lại số điện thoại
+                  </button>
+                </div>
               </>
             ) : (
               <>
-                <div>
-                  <label htmlFor="checkin-extra" className="block text-sm font-medium text-ink mb-1">
+                <div className="flex flex-col gap-3">
+                  <label htmlFor="checkin-extra" className="text-base font-bold leading-[22px] text-ink">
                     Cộng thêm số người tham gia
                   </label>
                   <CountStepper id="checkin-extra" value={extra} onChange={setExtra} label="số người cộng thêm" />
                 </div>
-                <button
-                  onClick={handleExtraCheckin}
-                  className="w-full bg-green-600 text-white font-semibold py-3 rounded-md"
-                >
-                  Cập nhật số người
-                </button>
+                <div className="mt-auto flex flex-col gap-3">
+                  <button type="button" onClick={handleExtraCheckin} className={primaryBtn}>
+                    Cập nhật số người
+                  </button>
+                  <button type="button" onClick={resetKiosk} className={linkBtn}>
+                    Nhập lại số điện thoại
+                  </button>
+                </div>
               </>
             )}
-            <button
-              onClick={resetKiosk}
-              className="w-full text-muted text-sm py-2"
-            >
-              ← Nhập lại số điện thoại
-            </button>
           </div>
         )}
 
         {/* ───── Step: register (không có trong DS) ───── */}
         {step === "register" && (
-          <div className="bg-surface rounded-lg border border-line p-5 space-y-4">
-            <div>
-              <div className="text-base font-semibold text-yellow-700">
-                {otherWorkshop ? "Đăng ký tham gia workshop này" : "Số điện thoại chưa có trong danh sách"}
-              </div>
-              <div className="text-xs text-muted mt-1">
-                {otherWorkshop
-                  ? <>Đăng ký mới cho workshop <b>{workshop?.name}</b>. Đăng ký ở workshop &quot;{otherWorkshop}&quot; vẫn được giữ nguyên.</>
-                  : <>Workshop <b>{workshop?.name}</b>. Bạn có thể đăng ký nhanh tại đây hoặc đến quầy để nhân viên hỗ trợ.</>}
-              </div>
-            </div>
+          <div className="flex flex-1 flex-col gap-6">
+            <p className="m-0 text-base leading-6 text-muted">
+              {otherWorkshop
+                ? <>Đăng ký mới cho workshop <b className="text-ink">{workshop?.name}</b>. Đăng ký ở workshop &quot;{otherWorkshop}&quot; vẫn được giữ nguyên.</>
+                : <>Workshop <b className="text-ink">{workshop?.name}</b>. Bạn có thể đăng ký nhanh tại đây hoặc đến quầy để nhân viên hỗ trợ.</>}
+            </p>
 
-            <div>
-              <label htmlFor="checkin-register-name" className="block text-sm font-medium text-ink mb-1">
-                Họ và tên *
+            <div className="flex flex-col gap-2">
+              <label htmlFor="checkin-register-name" className="text-base font-bold leading-[22px] text-ink">
+                Họ và tên <span className="text-error">*</span>
               </label>
               <input
                 id="checkin-register-name" name="name" autoComplete="name"
@@ -401,104 +423,92 @@ function CheckinSelfInner() {
                 value={regName}
                 onChange={(e) => setRegName(e.target.value)}
                 placeholder="Nguyễn Văn A"
-                className="w-full border border-line rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand"
+                className={`${textInput} text-lg`}
               />
             </div>
 
-            <div>
-              <label htmlFor="checkin-register-party" className="block text-sm font-medium text-ink mb-1">
-                Số người tham gia *
+            <div className="flex flex-col gap-3">
+              <label htmlFor="checkin-register-party" className="text-base font-bold leading-[22px] text-ink">
+                Số người tham gia <span className="text-error">*</span>
               </label>
               <CountStepper id="checkin-register-party" value={regActual} onChange={setRegActual} label="số người tham gia" />
             </div>
 
-            <button
-              onClick={handleRegister}
-              disabled={!regName.trim()}
-              className="w-full bg-brand text-brand-teal font-semibold py-3 rounded-md disabled:opacity-50"
-            >
-              Đăng ký &amp; Check-in
-            </button>
-            <button
-              onClick={resetKiosk}
-              className="w-full text-muted text-sm py-2"
-            >
-              ← Thử lại số khác
-            </button>
+            <div className="mt-auto flex flex-col gap-3">
+              <button type="button" onClick={handleRegister} disabled={!regName.trim()} className={primaryBtn}>
+                Đăng ký &amp; Check-in
+              </button>
+              <button type="button" onClick={resetKiosk} className={linkBtn}>
+                Thử lại số khác
+              </button>
+            </div>
           </div>
         )}
 
         {/* ───── Step: success ───── */}
         {step === "success" && guest && (
-          <div role="status" aria-live="polite" className="bg-surface rounded-lg border border-line p-6 space-y-4 text-center">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-green-100 text-green-700" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="h-8 w-8"><path d="m5 12 4 4L19 6" /></svg>
+          <div role="status" aria-live="polite" className="flex flex-1 flex-col items-center gap-6 pt-4 text-center">
+            <div className="grid h-24 w-24 place-items-center rounded-full bg-brand-gold text-navy" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" className="h-12 w-12"><path d="m5 12.5 4.5 4.5L19 7" /></svg>
             </div>
-            <div>
-              <div className="text-xl font-bold text-green-700">
-                Check-in thành công!
-              </div>
-              <div className="text-base text-ink mt-2">
-                Cảm ơn <b>{guest.full_name}</b>
-              </div>
-              <div className="text-sm text-muted mt-1">
-                Số người tham gia: <b>{guest.actual_party_size || guest.party_size || 1}</b> vé
-              </div>
+            <div className="flex flex-col gap-2">
+              <h1 className="m-0 text-[32px] font-extrabold leading-9 tracking-[-0.03em] text-navy">Check-in thành công</h1>
+              <p className="m-0 text-lg leading-[26px] text-ink">
+                Cảm ơn <b className="[overflow-wrap:anywhere]">{guest.full_name}</b>
+              </p>
             </div>
-            <div className="pt-3 border-t border-line text-xs text-muted">
+            <dl className="m-0 w-full border-y border-line text-base leading-[22px]">
+              <div className="flex items-baseline justify-between gap-4 py-3.5">
+                <dt className="text-muted">Số người tham gia</dt>
+                <dd className="m-0 text-right font-bold tabular-nums">{guest.actual_party_size || guest.party_size || 1} người</dd>
+              </div>
+            </dl>
+            <p className="m-0 text-base leading-6 text-muted">
               Vui lòng vào khu vực workshop. Chúc anh/chị buổi trải nghiệm vui vẻ!
-            </div>
+            </p>
           </div>
         )}
 
         {/* ───── Step: error ───── */}
         {step === "error" && (
-          <div className="bg-surface rounded-lg border border-line p-6 text-center space-y-3">
-            <div className="text-4xl">😕</div>
-            <div className="text-sm text-muted">{errMsg}</div>
-            <a
-              href="/"
-              className="inline-block text-brand underline text-sm"
-            >
-              ← Về trang chính
+          <div role="alert" className="flex flex-1 flex-col gap-4">
+            <h1 className="m-0 text-[28px] font-extrabold leading-8 tracking-[-0.03em] text-navy">Chưa mở được trang check-in</h1>
+            <p className="m-0 text-base leading-6 text-ink">{errMsg}</p>
+            <a href="/" className={`${linkBtn} mt-auto`}>
+              Về trang chính
             </a>
           </div>
         )}
 
         {/* ───── Step: wrong_workshop ───── */}
         {step === "wrong_workshop" && (
-          <div className="bg-surface rounded-lg border border-line p-6 space-y-4 text-center">
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-amber-50 text-amber-700" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-7 w-7"><path d="M16 3h5v5" /><path d="M4 20 21 3" /><path d="M21 16v5h-5" /><path d="m15 15 6 6" /><path d="M4 4l5 5" /></svg>
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-ink">Số điện thoại đã đăng ký workshop khác</h2>
-              <p className="mt-1 text-sm text-muted">Số <b className="font-mono text-ink">{phone}</b> đang đăng ký <b className="text-ink">&quot;{otherWorkshop}&quot;</b>.</p>
-            </div>
-            <p className="rounded-md bg-surface-muted px-3 py-2 text-sm text-ink">
+          <div className="flex flex-1 flex-col gap-6">
+            <p className="m-0 text-base leading-6 text-ink">
+              Số <b className="tabular-nums">{phone}</b> đang đăng ký <b>&quot;{otherWorkshop}&quot;</b>.
+            </p>
+            <p className="m-0 rounded-md bg-surface-muted px-4 py-3 text-base leading-6 text-ink">
               Bạn có muốn đăng ký và check-in workshop <b>{workshop?.name}</b> không?
             </p>
-            <div className="space-y-2">
+            <div className="mt-auto flex flex-col gap-3">
               <button
                 type="button"
                 autoFocus
                 onClick={() => { setErrMsg(""); setRegName(""); setRegActual(1); setStep("register"); }}
-                className="h-12 w-full rounded-md bg-brand font-semibold text-brand-teal"
+                className={primaryBtn}
               >
                 Có, đăng ký workshop này
               </button>
-              <button type="button" onClick={resetKiosk} className="h-11 w-full rounded-md border border-line text-sm font-medium text-ink">
+              <button
+                type="button"
+                onClick={resetKiosk}
+                className={`flex min-h-12 w-full items-center justify-center rounded-md border border-border-strong bg-white px-4 text-base font-semibold text-ink transition-[background-color] ${ease} hover:bg-surface-muted focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-link`}
+              >
                 Không, thử số khác
               </button>
+              <p className="m-0 pt-1 text-center text-sm leading-5 text-muted">Nếu muốn chuyển đăng ký từ workshop khác sang, vui lòng đến quầy để nhân viên hỗ trợ.</p>
             </div>
-            <p className="text-xs text-muted">Nếu muốn chuyển đăng ký từ workshop khác sang, vui lòng đến quầy để nhân viên hỗ trợ.</p>
           </div>
         )}
-
-        {/* Footer */}
-        <div className="mt-6 text-center text-xs text-muted tracking-widest">
-          HI SWEETIE VIỆT NAM · WORKSHOP
-        </div>
       </div>
     </main>
   );

@@ -41,7 +41,7 @@ export default function GiftTab({ workshopId, config, canManage, onSaved, onErro
       <section className="h-fit space-y-3 rounded-md border border-line bg-surface p-4 text-sm">
         <h2 className="font-heading text-base font-bold text-brand-teal">Chương trình quà tặng</h2>
         <label className="flex min-h-10 items-center gap-2 font-semibold">
-          <input type="checkbox" checked={form.enabled} disabled={ro} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="h-4 w-4" />
+          <input type="checkbox" checked={form.enabled} disabled={ro} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="h-[18px] w-[18px]" />
           Tặng quà khi khách gửi phiếu hợp lệ
         </label>
         <label className="block font-semibold">Tên quà<input value={form.gift_name} disabled={ro} maxLength={200} onChange={(e) => setForm({ ...form, gift_name: e.target.value })} className="mt-1 min-h-11 w-full rounded-md border border-line px-3 font-normal" placeholder="VD: Ly giữ nhiệt LerMao" /></label>

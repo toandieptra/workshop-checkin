@@ -226,7 +226,7 @@ export default function BulkSendModal({
                   }`}
                 >
                   <span
-                    className={`grid h-5 w-5 place-items-center rounded-full text-[10px] ${
+                    className={`grid h-5 w-5 place-items-center rounded-full text-xs ${
                       active || done
                         ? "bg-brand text-brand-teal"
                         : "bg-white text-muted"
@@ -597,7 +597,7 @@ export default function BulkSendModal({
                 type="button"
                 disabled={submitting}
                 onClick={() => setPreflight(null)}
-                className="min-h-10 rounded-md border border-brand px-4 text-sm font-semibold text-brand transition hover:bg-brand/5"
+                className="min-h-10 rounded-md border border-brand px-4 text-sm font-semibold text-brand-link transition hover:bg-brand/5"
               >
                 Chọn lại
               </button>

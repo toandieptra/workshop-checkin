@@ -555,11 +555,11 @@ export default function AdminWorkshopPage() {
   if (!canInAnyWorkshop(PERMISSIONS.workshopsView) && !can(PERMISSIONS.workshopsCreate)) return <div className="p-8 text-center text-muted">Bạn không có quyền xem workshop.</div>;
 
   return (
-    <div className="px-3 py-3 pb-20 sm:p-6 md:flex md:h-[calc(var(--admin-vh)_-_3.5rem)] md:min-h-0 md:flex-col md:overflow-hidden md:pb-px">
+    <div className="px-3 py-3 pb-20 sm:p-6 md:flex md:h-[calc(var(--admin-vh)_-_var(--admin-top))] md:min-h-0 md:flex-col md:overflow-hidden md:pb-px">
       <div className="w-full md:flex md:min-h-0 md:flex-1 md:flex-col">
         <div className="flex flex-col gap-3 mb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4 md:shrink-0">
           <div>
-            <h1 className="text-2xl font-bold text-brand-teal">Workshop</h1>
+            <h1 className="text-[32px] font-extrabold leading-10 tracking-tight text-navy">Workshop</h1>
             <p className="text-sm text-muted mt-1">
               Quản lý workshop: thông tin, chi nhánh, media, link đăng ký và trạng thái.
             </p>
@@ -670,9 +670,9 @@ export default function AdminWorkshopPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <h2 className="line-clamp-2 font-heading text-[15px] font-bold leading-5 text-brand-teal">{w.name}</h2>
-                        <p className="mt-0.5 truncate font-mono text-[11px] text-muted">{w.slug}</p>
+                        <p className="mt-0.5 truncate font-mono text-xs text-muted">{w.slug}</p>
                       </div>
-                      <span className={`shrink-0 rounded px-2 py-1 text-[10px] font-semibold ${STATUS_CLASS[w.status] || STATUS_CLASS.draft}`}>
+                      <span className={`shrink-0 rounded px-2 py-1 text-xs font-semibold ${STATUS_CLASS[w.status] || STATUS_CLASS.draft}`}>
                         {statusLabel(w.status)}
                       </span>
                     </div>
@@ -690,7 +690,7 @@ export default function AdminWorkshopPage() {
                         <dt className="text-muted">Địa điểm</dt>
                         <dd className="mt-0.5 flex items-start gap-2 font-medium text-brand-teal">
                           <span className="min-w-0 flex-1">{w.location || "—"}</span>
-                          {w.maps_url && <a href={w.maps_url} target="_blank" rel="noreferrer" className="shrink-0 text-brand underline">Maps</a>}
+                          {w.maps_url && <a href={w.maps_url} target="_blank" rel="noreferrer" className="inline-flex min-h-7 shrink-0 items-center text-brand-link underline">Maps</a>}
                         </dd>
                       </div>
                     </dl>
@@ -699,14 +699,14 @@ export default function AdminWorkshopPage() {
                       <div className="min-w-0">
                         <span className="text-muted">Form đăng ký: </span>
                         {registrationForms.length ? (
-                          <a href={formPublicUrl(registrationForms[0].token)} target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
+                          <a href={formPublicUrl(registrationForms[0].token)} target="_blank" rel="noreferrer" className="font-semibold text-brand-link underline">
                             {registrationForms.length} form
                           </a>
                         ) : <span className="text-brand-teal">Chưa có</span>}
                         <span className="mx-2 text-line">|</span>
                         <span className="text-muted">Landing page: </span>
                         {w.landing_registration_form_id ? (
-                          <a href={landingPublicUrl(w.slug)} target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
+                          <a href={landingPublicUrl(w.slug)} target="_blank" rel="noreferrer" className="font-semibold text-brand-link underline">
                             Mở trang
                           </a>
                         ) : <span className="text-brand-teal">Chưa tạo</span>}
@@ -798,7 +798,7 @@ export default function AdminWorkshopPage() {
                           href={w.maps_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs text-brand underline"
+                          className="inline-flex min-h-7 items-center text-xs text-brand-link underline"
                         >
                           Maps
                         </a>
@@ -806,7 +806,7 @@ export default function AdminWorkshopPage() {
                     </td>}
                     {visibleColumns.zalo && <td className="px-3 py-2 whitespace-nowrap">
                       {w.zalo_group_url ? (
-                        <a href={w.zalo_group_url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-brand underline" title={w.zalo_group_url}>
+                        <a href={w.zalo_group_url} target="_blank" rel="noreferrer" className="inline-flex min-h-7 items-center text-xs font-semibold text-brand-link underline" title={w.zalo_group_url}>
                           Mở nhóm
                         </a>
                       ) : <span className="text-xs text-muted">—</span>}
@@ -824,7 +824,7 @@ export default function AdminWorkshopPage() {
                                   href={url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="text-brand underline"
+                                  className="text-brand-link underline"
                                   title={url}
                                 >
                                   Mở form {i + 1}
@@ -843,7 +843,7 @@ export default function AdminWorkshopPage() {
                             href={landingPublicUrl(w.slug)}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-xs font-semibold text-brand underline"
+                            className="text-xs font-semibold text-brand-link underline"
                             title={landingPublicUrl(w.slug)}
                           >
                             Mở landing page
@@ -880,7 +880,7 @@ export default function AdminWorkshopPage() {
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <span className="w-full h-full flex items-center justify-center text-[9px] text-muted font-medium">
+                                <span className="w-full h-full flex items-center justify-center text-xs text-muted font-medium">
                                   DOC
                                 </span>
                               )}
@@ -890,7 +890,7 @@ export default function AdminWorkshopPage() {
                             <button
                               type="button"
                               onClick={() => openPreview(w.media || [], 4, w.name)}
-                              className="w-10 h-10 rounded border border-line bg-surface-muted text-[10px] text-muted font-medium hover:bg-brand/10"
+                              className="w-10 h-10 rounded border border-line bg-surface-muted text-xs text-muted font-medium hover:bg-brand/10"
                             >
                               +{(w.media || []).length - 4}
                             </button>
@@ -1091,7 +1091,7 @@ export default function AdminWorkshopPage() {
                   <div className="mt-1 min-h-10 rounded-sm border border-line bg-surface-muted px-3 py-2 text-sm text-muted">
                     {statusLabel(form.status)}
                   </div>
-                  <span className="mt-1 block text-[11px] text-muted">Đổi trạng thái từ danh sách workshop.</span>
+                  <span className="mt-1 block text-xs text-muted">Đổi trạng thái từ danh sách workshop.</span>
                 </label>
                 <label className="block sm:col-span-2">
                   <span className="text-xs text-muted">Địa điểm</span>
@@ -1126,7 +1126,7 @@ export default function AdminWorkshopPage() {
                 <div className="border-t border-line pt-3">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <h3 className="text-sm font-semibold text-brand-teal">Media</h3>
-                    <label className="cursor-pointer bg-brand/10 text-brand px-3 py-1.5 rounded-sm text-xs font-medium">
+                    <label className="cursor-pointer bg-brand/10 text-brand-link px-3 py-1.5 rounded-sm text-xs font-medium">
                       {uploading ? "Đang upload…" : "+ Upload"}
                       <input
                         type="file"
@@ -1167,7 +1167,7 @@ export default function AdminWorkshopPage() {
                               {m.file_name || m.file_url}
                             </div>
                             {m.file_size != null && (
-                              <div className="text-[11px] text-muted">
+                              <div className="text-xs text-muted">
                                 {(m.file_size / 1024).toFixed(0)} KB
                               </div>
                             )}
@@ -1253,7 +1253,7 @@ export default function AdminWorkshopPage() {
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-semibold text-brand-teal">Form đăng ký {index + 1}</span>
                           <span className="mt-1 block text-xs text-muted">{item.is_active ? "Đang hoạt động" : "Đã đóng"} · {item.submission_count} lượt gửi</span>
-                          <span className="mt-1 block truncate font-mono text-[11px] text-muted" title={formUrl}>{formUrl}</span>
+                          <span className="mt-1 block truncate font-mono text-xs text-muted" title={formUrl}>{formUrl}</span>
                         </span>
                       </label>
                     );
@@ -1364,7 +1364,7 @@ export default function AdminWorkshopPage() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={m.file_url} alt="" className="w-full h-full object-cover" />
                       ) : (
-                        <span className="w-full h-full flex items-center justify-center text-[9px] text-muted">
+                        <span className="w-full h-full flex items-center justify-center text-xs text-muted">
                           DOC
                         </span>
                       )}

@@ -17,7 +17,7 @@ const ERRORS: Record<string, string> = {
   already_submitted: "Số điện thoại này đã gửi phiếu cho workshop. Nếu cần hỗ trợ, vui lòng liên hệ ban tổ chức tại quầy.",
   not_checked_in: "Số điện thoại này chưa check-in tại workshop. Anh/chị vui lòng liên hệ nhân viên LerMao tại quầy để check-in, sau đó quay lại trang này để làm khảo sát nhé.",
   quota_reached: "Số điện thoại này đã gửi đủ số phiếu bằng số khách đã check-in. Nếu anh/chị đi cùng thêm người, vui lòng liên hệ nhân viên tại quầy để cập nhật số khách check-in.",
-  "429": "Anh/chị thao tác hơi nhanh — vui lòng thử lại sau ít phút.",
+  "429": "Anh/chị thao tác hơi nhanh, vui lòng thử lại sau ít phút.",
 };
 
 export default function SurveyPage() {
@@ -156,9 +156,9 @@ export default function SurveyPage() {
       if (e instanceof SurveyApiError) {
         if (e.code === "closed") { setScreen("closed"); return; }
         if (e.code === "not_open") { setScreen("not_open"); return; }
-        setStartError(ERRORS[e.code] || (e.status === 422 ? e.code : "Chưa mở được phiếu — vui lòng thử lại."));
+        setStartError(ERRORS[e.code] || (e.status === 422 ? e.code : "Chưa mở được phiếu, vui lòng thử lại."));
       } else {
-        setStartError("Không kết nối được máy chủ — kiểm tra mạng rồi thử lại.");
+        setStartError("Không kết nối được máy chủ, kiểm tra mạng rồi thử lại.");
       }
     } finally {
       setStartBusy(false);
@@ -193,7 +193,7 @@ export default function SurveyPage() {
       } else if (e instanceof SurveyApiError && e.code === "rating_required") {
         setSubmitError("Chọn số sao giúp team trước khi gửi nhé.");
       } else {
-        setSubmitError("Chưa gửi được — kiểm tra kết nối rồi thử lại. Lựa chọn của anh/chị vẫn được giữ nguyên.");
+        setSubmitError("Chưa gửi được, kiểm tra kết nối rồi thử lại. Lựa chọn của anh/chị vẫn được giữ nguyên.");
       }
     } finally {
       setSubmitting(false);
@@ -212,7 +212,7 @@ export default function SurveyPage() {
       }
       setSubmission((s) => (s ? { ...s, gift: { ...s.gift, ...res.gift } } : s));
     } catch {
-      setReissueError("Chưa tạo lại được mã — vui lòng thử lại hoặc liên hệ nhân viên.");
+      setReissueError("Chưa tạo lại được mã, vui lòng thử lại hoặc liên hệ nhân viên.");
     } finally {
       setReissuing(false);
     }
@@ -252,10 +252,17 @@ export default function SurveyPage() {
   if (screen === "error" || !data) {
     return (
       <div className="lm-root">
-        <main className="lm-state lm-narrow">
-          <h1 className="lm-h1">Chưa tải được khảo sát</h1>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: "23px" }}>Kết nối mạng đang chập chờn. Lựa chọn đã lưu vẫn còn nguyên.</p>
-          <button type="button" className="lm-btn lm-btn-primary lm-btn-block" onClick={() => window.location.reload()}>Thử lại</button>
+        <main className="lm-state">
+          <header className="lm-head">
+            <div className="lm-head-inner lm-head-narrow">
+              <div className="lm-head-top"><img className="lm-head-logo" src="/brand/lermao-logo.png" alt="Logo LerMao" width={40} height={38} /></div>
+              <h1 className="lm-head-title">Chưa tải được khảo sát</h1>
+              <p className="lm-head-help">Kết nối mạng đang chập chờn. Lựa chọn đã lưu vẫn còn nguyên.</p>
+            </div>
+          </header>
+          <div className="lm-body lm-narrow">
+            <button type="button" className="lm-btn lm-btn-primary lm-btn-block" onClick={() => window.location.reload()}>Thử lại</button>
+          </div>
         </main>
       </div>
     );

@@ -65,7 +65,7 @@ export default function ZaloSmaxChannelsPanel({ onStatus }: { onStatus?: (s: Zal
       {status.channels.length === 0 && <p className="p-4 text-sm text-muted">Smax chưa có kênh Zalo cá nhân nào.</p>}
       {status.channels.map((c) => <div key={c.page_pid} className="flex flex-col gap-2 border-b border-line px-4 py-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <div className="font-semibold text-ink">{c.name} {c.is_default && <span className="ml-1 rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-semibold text-brand-teal">Mặc định</span>}</div>
+          <div className="font-semibold text-ink">{c.name} {c.is_default && <span className="ml-1 rounded-full bg-brand/15 px-2 py-0.5 text-xs font-semibold text-brand-teal">Mặc định</span>}</div>
           <div className="text-xs text-muted"><span className="font-mono">{c.page_pid}</span>{c.connection_error && <span className="ml-2 font-semibold text-error">{c.connection_error}</span>}</div>
         </div>
         {manage && <div className="flex shrink-0 items-center gap-2">

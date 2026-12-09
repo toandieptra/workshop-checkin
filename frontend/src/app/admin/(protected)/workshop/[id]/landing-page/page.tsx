@@ -62,7 +62,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <label className="block">
       <span className="mb-1 block text-xs font-medium text-text-secondary">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-muted">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}
     </label>
   );
 }
@@ -91,14 +91,14 @@ function ImageField({
         <div className="flex gap-1.5">
           <button
             type="button"
-            className="rounded-sm border border-line px-2 py-1 text-[11px] font-semibold text-brand-teal"
+            className="rounded-sm border border-line px-2 py-1 text-xs font-semibold text-brand-teal"
             onClick={() => setOpen((value) => !value)}
           >
             Thư viện
           </button>
           <button
             type="button"
-            className="rounded-sm border border-line px-2 py-1 text-[11px] font-semibold text-brand-teal disabled:opacity-50"
+            className="rounded-sm border border-line px-2 py-1 text-xs font-semibold text-brand-teal disabled:opacity-50"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
           >
@@ -116,7 +116,7 @@ function ImageField({
             className="h-14 w-20 shrink-0 rounded-sm border border-line object-cover"
           />
         ) : (
-          <div className="grid h-14 w-20 shrink-0 place-items-center rounded-sm border border-dashed border-line text-center text-[10px] text-muted">
+          <div className="grid h-14 w-20 shrink-0 place-items-center rounded-sm border border-dashed border-line text-center text-xs text-muted">
             Chưa có ảnh
           </div>
         )}
@@ -125,12 +125,14 @@ function ImageField({
             className={inputClass}
             value={image.url}
             placeholder="URL ảnh"
+            aria-label={`URL ảnh: ${label}`}
             onChange={(event) => onChange({ ...image, url: event.target.value })}
           />
           <input
             className={inputClass}
             value={image.alt || ""}
             placeholder="Alt text (mô tả ảnh)"
+            aria-label={`Mô tả ảnh: ${label}`}
             onChange={(event) => onChange({ ...image, alt: event.target.value })}
           />
         </div>
@@ -139,7 +141,7 @@ function ImageField({
       {open && (
         <div className="mt-2 grid max-h-40 grid-cols-4 gap-1.5 overflow-y-auto rounded-sm border border-line p-1.5">
           {media.length === 0 && (
-            <span className="col-span-4 py-2 text-center text-[11px] text-muted">
+            <span className="col-span-4 py-2 text-center text-xs text-muted">
               Chưa có ảnh trong thư viện workshop.
             </span>
           )}
@@ -238,6 +240,7 @@ function ImageListEditor({
             className={inputClass}
             value={image.url}
             placeholder="URL ảnh/GIF"
+            aria-label={`URL ảnh ${index + 1}`}
             onChange={(event) =>
               onChange(
                 images.map((item, itemIndex) =>
@@ -248,7 +251,7 @@ function ImageListEditor({
           />
           <button
             type="button"
-            className="shrink-0 rounded-sm border border-line px-2 py-1 text-[11px] font-semibold text-brand-teal disabled:opacity-50"
+            className="shrink-0 rounded-sm border border-line px-2 py-1 text-xs font-semibold text-brand-teal disabled:opacity-50"
             disabled={uploading}
             aria-label={`Tải ảnh thay thế ảnh ${index + 1}`}
             onClick={() => chooseFile(index)}
@@ -531,7 +534,7 @@ export default function LandingBuilderPage({ params }: { params: { id: string } 
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <h1 className="font-heading text-lg font-bold text-brand-teal">Không thể mở builder</h1>
         <p className="mt-2 text-sm text-muted">{loadError}</p>
-        <Link href="/admin/workshop" className="mt-4 inline-block text-sm font-semibold text-brand underline">
+        <Link href="/admin/workshop" className="mt-4 inline-block text-sm font-semibold text-brand-link underline">
           ← Về danh sách workshop
         </Link>
       </div>
@@ -671,7 +674,7 @@ export default function LandingBuilderPage({ params }: { params: { id: string } 
                 <dd className="mt-0.5 font-medium text-brand-teal">{workshop.location || "—"}</dd>
               </div>
             </dl>
-            <p className="text-[11px] leading-5 text-muted">
+            <p className="text-xs leading-5 text-muted">
               Dữ liệu lấy từ workshop. Nội dung bạn chỉnh ở đây được giữ nguyên khi dữ liệu workshop
               thay đổi.
             </p>
@@ -719,6 +722,7 @@ export default function LandingBuilderPage({ params }: { params: { id: string } 
                   className={inputClass}
                   value={content.hero.ctaHref || ""}
                   placeholder="https://… hoặc /duong-dan"
+                  aria-label="https://… hoặc /duong-dan"
                   onChange={(event) => updateHero({ ctaHref: event.target.value })}
                 />
               </Field>
@@ -726,7 +730,7 @@ export default function LandingBuilderPage({ params }: { params: { id: string } 
           </Section>
 
           <Section title="Marquee">
-            <p className="text-[11px] leading-5 text-muted">
+            <p className="text-xs leading-5 text-muted">
               Ảnh/GIF trang trí cho hai dải chạy theo scroll. Có thể thay bằng media thật của
               workshop.
             </p>
@@ -822,12 +826,14 @@ export default function LandingBuilderPage({ params }: { params: { id: string } 
                       className={inputClass}
                       value={item.title}
                       placeholder="Tiêu đề"
+                      aria-label="Tiêu đề"
                       onChange={(event) => setProgramItem(index, { title: event.target.value })}
                     />
                     <textarea
                       className={`${inputClass} min-h-16`}
                       value={item.description}
                       placeholder="Mô tả"
+                      aria-label="Mô tả"
                       onChange={(event) =>
                         setProgramItem(index, { description: event.target.value })
                       }
@@ -875,6 +881,7 @@ export default function LandingBuilderPage({ params }: { params: { id: string } 
                     className={inputClass}
                     value={outcome}
                     placeholder={`Gợi ý ${index + 1}`}
+                    aria-label={`Gợi ý ${index + 1}`}
                     onChange={(event) =>
                       updateHighlights({
                         outcomes: content.highlights.outcomes.map((item, itemIndex) =>
@@ -896,18 +903,21 @@ export default function LandingBuilderPage({ params }: { params: { id: string } 
                     className={inputClass}
                     value={card.category}
                     placeholder="Danh mục"
+                    aria-label="Danh mục"
                     onChange={(event) => setHighlightCard(index, { category: event.target.value })}
                   />
                   <input
                     className={inputClass}
                     value={card.title}
                     placeholder="Tiêu đề thẻ"
+                    aria-label="Tiêu đề thẻ"
                     onChange={(event) => setHighlightCard(index, { title: event.target.value })}
                   />
                   <textarea
                     className={`${inputClass} min-h-16`}
                     value={card.description}
                     placeholder="Mô tả"
+                    aria-label="Mô tả"
                     onChange={(event) =>
                       setHighlightCard(index, { description: event.target.value })
                     }
@@ -933,12 +943,14 @@ export default function LandingBuilderPage({ params }: { params: { id: string } 
                       className={inputClass}
                       value={card.ctaLabel}
                       placeholder="Nhãn nút"
+                      aria-label="Nhãn nút"
                       onChange={(event) => setHighlightCard(index, { ctaLabel: event.target.value })}
                     />
                     <input
                       className={inputClass}
                       value={card.ctaHref || ""}
                       placeholder="URL nút (tùy chọn)"
+                      aria-label="URL nút (tùy chọn)"
                       onChange={(event) => setHighlightCard(index, { ctaHref: event.target.value })}
                     />
                   </div>
@@ -966,10 +978,10 @@ export default function LandingBuilderPage({ params }: { params: { id: string } 
           <Section title="Đăng ký & Liên hệ">
             <div className="rounded-sm border border-line bg-cyan-bg/50 p-2 text-xs text-brand-teal">
               <p className="font-semibold">Form đăng ký đang gắn</p>
-              <p className="mt-1 font-mono text-[11px] text-muted">
+              <p className="mt-1 font-mono text-xs text-muted">
                 {linkedForm ? linkedForm.token : "Chưa gắn form"}
               </p>
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="mt-1 text-xs text-muted">
                 Thay đổi form tại trang Workshop (nút &quot;Tạo Landing Page&quot;).
               </p>
             </div>
@@ -1076,7 +1088,7 @@ export default function LandingBuilderPage({ params }: { params: { id: string } 
                 />
               </div>
             </div>
-            <p className="pt-1.5 text-center text-[11px] text-muted">
+            <p className="pt-1.5 text-center text-xs text-muted">
               Cuộn trong khung để xem hiệu ứng. Preview cập nhật theo nội dung đang sửa.
             </p>
           </div>

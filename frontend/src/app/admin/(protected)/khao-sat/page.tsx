@@ -77,7 +77,7 @@ export default function SurveyAdminPage() {
     <div className="px-3 py-3 pb-20 sm:p-6">
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-brand-teal">Khảo sát workshop</h1>
+          <h1 className="text-[32px] font-extrabold leading-10 tracking-tight text-navy">Khảo sát workshop</h1>
           <p className="mt-1 text-sm text-muted">Cấu hình phiếu khảo sát công khai, quà tặng và xem kết quả theo từng workshop.</p>
         </div>
         <label className="flex flex-col text-sm font-semibold text-brand-teal lg:w-96">Workshop
@@ -116,7 +116,7 @@ export default function SurveyAdminPage() {
               )}
               {survey.status === "closed" && (
                 <button type="button" disabled={busy} onClick={() => act(() => surveyAdminApi.reopen(workshopId), "Đã mở lại khảo sát")}
-                  className="min-h-11 rounded-md border border-brand px-4 text-sm font-semibold text-brand-accent">Mở lại</button>
+                  className="min-h-11 rounded-md border border-brand px-4 text-sm font-semibold text-brand-link">Mở lại</button>
               )}
             </div>
           )}

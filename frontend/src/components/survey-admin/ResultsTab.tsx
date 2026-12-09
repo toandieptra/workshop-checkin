@@ -63,7 +63,7 @@ export default function ResultsTab({ workshopId }: { workshopId: string }) {
             <option value="">Tất cả</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} sao</option>)}
           </select>
         </label>
-        <a href={surveyAdminApi.exportUrl(workshopId, params())} className="ml-auto flex min-h-10 items-center rounded-md border border-brand px-3 font-semibold text-brand-accent">Xuất Excel</a>
+        <a href={surveyAdminApi.exportUrl(workshopId, params())} className="ml-auto flex min-h-10 items-center rounded-md border border-brand px-3 font-semibold text-brand-link">Xuất Excel</a>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -84,7 +84,7 @@ export default function ResultsTab({ workshopId }: { workshopId: string }) {
                 <Bar value={p.favorites} max={Math.max(1, data.total_responses)} label={`${p.name}${p.group ? ` · ${p.group}` : ""}`}
                   right={`${p.favorites} lượt · ${(p.rate * 100).toFixed(1)}%${p.notes ? ` · ${p.notes} nhận xét` : ""}`} color="bg-[#dd2746]" />
                 {p.notes > 0 && (
-                  <button type="button" className="mt-1 text-xs text-brand-accent hover:underline" onClick={() => setOpenItem(openItem === p.source_id ? null : p.source_id)}>
+                  <button type="button" className="mt-1 text-xs text-brand-link hover:underline" onClick={() => setOpenItem(openItem === p.source_id ? null : p.source_id)}>
                     {openItem === p.source_id ? "Ẩn nhận xét" : "Xem nhận xét"}
                   </button>
                 )}
@@ -98,7 +98,7 @@ export default function ResultsTab({ workshopId }: { workshopId: string }) {
             ))}
             {!pop.length && <p className="text-muted">Chưa có dữ liệu.</p>}
           </div>
-          {data.popularity.length > 15 && <button type="button" className="mt-3 min-h-9 text-brand-accent hover:underline" onClick={() => setShowAll(!showAll)}>{showAll ? "Thu gọn" : `Xem tất cả ${data.popularity.length} món`}</button>}
+          {data.popularity.length > 15 && <button type="button" className="mt-3 min-h-9 text-brand-link hover:underline" onClick={() => setShowAll(!showAll)}>{showAll ? "Thu gọn" : `Xem tất cả ${data.popularity.length} món`}</button>}
         </section>
 
         <div className="space-y-4">

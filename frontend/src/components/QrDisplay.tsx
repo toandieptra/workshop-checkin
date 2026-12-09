@@ -94,7 +94,7 @@ export default function QrDisplay({
         <div className="w-full max-w-[280px] flex flex-col gap-2">
           {showUrl && (
             <div className="flex items-center gap-1.5 text-xs text-muted">
-              <span aria-hidden>🔗</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg>
               <span className="truncate" title={url}>{url}</span>
             </div>
           )}
@@ -106,7 +106,7 @@ export default function QrDisplay({
           </button>
           <button
             onClick={downloadQr}
-            className="border border-brand text-brand px-3 py-1.5 rounded-sm text-sm hover:bg-brand/5"
+            className="border border-brand text-brand-link px-3 py-1.5 rounded-sm text-sm hover:bg-brand/5"
           >
             Tải xuống QR
           </button>

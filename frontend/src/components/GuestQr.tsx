@@ -72,7 +72,7 @@ export default function GuestQr({
       ctx.drawImage(image, (width - qrSize) / 2, 50, qrSize, qrSize);
       URL.revokeObjectURL(objectUrl);
 
-      ctx.fillStyle = "#0D3B42";
+      ctx.fillStyle = "#162D3C";
       ctx.textAlign = "center";
       ctx.font = "700 42px sans-serif";
       ctx.fillText(guestName, width / 2, 835, width - 80);
@@ -116,13 +116,13 @@ export default function GuestQr({
           <div className="w-full max-w-sm bg-surface rounded-lg border border-line p-5 text-center" onClick={(event) => event.stopPropagation()}>
             <h3 className="font-heading font-bold text-lg text-brand-teal">{guestName}</h3>
             <p className="text-xs text-muted mt-1">{workshopName}</p>
-            <p className="text-xs font-semibold text-brand mt-2">QR dành cho nhân viên check-in</p>
+            <p className="text-xs font-semibold text-brand-link mt-2">QR dành cho nhân viên check-in</p>
             {/* Chỉ vẽ QR khi mở hộp thoại; nút "Tải QR" lấy SVG từ chính khung này.
                 Trước đây mỗi thẻ khách luôn vẽ sẵn một QR ẩn, khiến danh sách dài render rất chậm. */}
             <div ref={qrRef} className="inline-block bg-white p-4 border border-line rounded-lg mt-4">
               <QRCode value={payload} size={240} level="M" />
             </div>
-            <p className="text-[10px] text-muted mt-2">Khách đưa mã này cho nhân viên tại quầy. Mã không dùng để tự check-in.</p>
+            <p className="text-xs text-muted mt-2">Khách đưa mã này cho nhân viên tại quầy. Mã không dùng để tự check-in.</p>
             <div className="grid grid-cols-2 gap-2 mt-4">
               <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-md border border-line text-sm text-brand-teal">
                 Đóng

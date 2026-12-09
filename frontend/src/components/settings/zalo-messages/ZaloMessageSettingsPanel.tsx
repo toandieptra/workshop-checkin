@@ -214,7 +214,7 @@ export default function ZaloMessageSettingsPanel() {
     <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
       <div className="mb-5 flex shrink-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-accent">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-link">
             Zalo cá nhân
           </p>
           <h2 className="font-heading mt-1 text-xl font-bold text-ink sm:text-2xl">
@@ -233,7 +233,7 @@ export default function ZaloMessageSettingsPanel() {
                 disabled={
                   !templates.some((template) => template.status === "active")
                 }
-                className="inline-flex min-h-10 items-center gap-2 rounded-md border border-brand px-4 text-sm font-semibold text-brand transition hover:bg-brand/5 disabled:opacity-40"
+                className="inline-flex min-h-10 items-center gap-2 rounded-md border border-brand px-4 text-sm font-semibold text-brand-link transition hover:bg-brand/5 disabled:opacity-40"
               >
                 <PaperAirplaneIcon className="h-4 w-4" aria-hidden />
                 Gửi hàng loạt
@@ -421,7 +421,7 @@ export default function ZaloMessageSettingsPanel() {
                           {template.status !== "active" &&
                             (template.auto_send_new_guest ||
                               template.auto_send_checkin) && (
-                              <div className="mt-1 text-[11px] text-amber-700">
+                              <div className="mt-1 text-xs text-amber-700">
                                 Chỉ gửi khi mẫu active
                               </div>
                             )}

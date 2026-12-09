@@ -64,7 +64,7 @@ export default function GuestDetailRow({
         </div> : detail?.error && !detail.data ? <div className="p-8 text-center">
           <div className="font-semibold text-error">Không tải được thông tin khách</div>
           <div className="mt-1 text-sm text-muted">{detail.error}</div>
-          <button type="button" onClick={onRetryLoad} className="mt-4 min-h-9 rounded-md border border-brand px-4 text-sm font-semibold text-brand">Thử lại</button>
+          <button type="button" onClick={onRetryLoad} className="mt-4 min-h-9 rounded-md border border-brand px-4 text-sm font-semibold text-brand-link">Thử lại</button>
         </div> : detail?.data ? <GuestDetailContent
           guest={detail.data}
           workshopName={workshopName}

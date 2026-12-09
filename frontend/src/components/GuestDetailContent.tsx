@@ -35,7 +35,7 @@ function zbsStatusLabel(status: string): string {
 
 function DetailField({ label, value, mono = false }: { label: string; value?: React.ReactNode; mono?: boolean }) {
   return <div className="min-w-0">
-    <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</div>
+    <div className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</div>
     <div className={`mt-1 break-words text-sm text-ink ${mono ? "font-mono text-xs" : "font-medium"}`}>{value || "—"}</div>
   </div>;
 }
@@ -53,17 +53,17 @@ function ZaloUidField({ uid, uidByApp, seenAt, source }: { uid?: string | null; 
     try { await navigator.clipboard.writeText(uid); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* trình duyệt chặn clipboard */ }
   };
   return <div className="min-w-0">
-    <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">UID Zalo</div>
+    <div className="text-xs font-semibold uppercase tracking-wide text-muted">UID Zalo</div>
     {uid ? <>
       <div className="mt-1 flex min-w-0 items-center gap-2">
         <span className="truncate font-mono text-xs text-ink" title={uid}>{uid}</span>
         <button type="button" onClick={(e) => { e.stopPropagation(); void copy(); }} data-row-action
-          className="shrink-0 rounded border border-line px-1.5 py-0.5 text-[11px] font-semibold text-text-secondary hover:border-brand hover:text-brand">
+          className="shrink-0 rounded border border-line px-1.5 py-0.5 text-xs font-semibold text-text-secondary hover:border-brand hover:text-brand-link">
           {copied ? "Đã chép" : "Chép"}
         </button>
       </div>
-      {uidByApp && <div className="mt-1 truncate font-mono text-[11px] text-text-secondary" title={`user_id_by_app: ${uidByApp}`}>By app: {uidByApp}</div>}
-      <div className="mt-0.5 text-[11px] text-muted">Nhận lúc {formatDateTime(seenAt)}{source && UID_SOURCE[source] ? ` · ${UID_SOURCE[source]}` : ""}</div>
+      {uidByApp && <div className="mt-1 truncate font-mono text-xs text-text-secondary" title={`user_id_by_app: ${uidByApp}`}>By app: {uidByApp}</div>}
+      <div className="mt-0.5 text-xs text-muted">Nhận lúc {formatDateTime(seenAt)}{source && UID_SOURCE[source] ? ` · ${UID_SOURCE[source]}` : ""}</div>
     </> : <div className="mt-1 text-sm text-muted" title="Zalo không trả UID qua tin ZNS gửi bằng SĐT; UID chỉ có khi khách tương tác với OA (quan tâm, nhắn tin, chia sẻ thông tin)">Chưa có</div>}
   </div>;
 }
@@ -76,7 +76,7 @@ function ZbsDeliveryCard({ label, delivery, onSendManual }: {
   if (!delivery) return <div className="rounded-md border border-line bg-white p-3">
     <div className="font-semibold text-ink">{label}</div>
     <div className="mt-1 text-xs text-muted">Chưa tạo tin gửi.</div>
-    {onSendManual && <button type="button" onClick={onSendManual} className="mt-3 min-h-9 rounded-md border border-brand px-3 text-xs font-semibold text-brand hover:bg-brand/5">Gửi ZBS thủ công</button>}
+    {onSendManual && <button type="button" onClick={onSendManual} className="mt-3 min-h-9 rounded-md border border-brand px-3 text-xs font-semibold text-brand-link hover:bg-brand/5">Gửi ZBS thủ công</button>}
   </div>;
   const failed = delivery.status === "failed";
   return <div className={`rounded-md border p-3 ${failed ? "border-red-200 bg-red-50" : "border-line bg-white"}`}>
@@ -93,7 +93,7 @@ function ZbsDeliveryCard({ label, delivery, onSendManual }: {
       <DetailField label="Cập nhật gần nhất" value={formatDateTime(delivery.updated_at)} />
     </div>
     {delivery.last_error && <div className="mt-3 whitespace-pre-wrap rounded bg-red-100/70 px-3 py-2 text-xs text-red-700">{delivery.last_error}</div>}
-    {failed && onSendManual && <button type="button" onClick={onSendManual} className="mt-3 min-h-9 rounded-md border border-brand px-3 text-xs font-semibold text-brand hover:bg-brand/5">Gửi ZBS thủ công</button>}
+    {failed && onSendManual && <button type="button" onClick={onSendManual} className="mt-3 min-h-9 rounded-md border border-brand px-3 text-xs font-semibold text-brand-link hover:bg-brand/5">Gửi ZBS thủ công</button>}
   </div>;
 }
 
@@ -149,7 +149,7 @@ export default function GuestDetailContent({
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2" data-row-action>
         {can(PERMISSIONS.guestsEdit) && guest.registration_status !== "confirmed" && <button type="button" onClick={() => onConfirmRegistration(guest)} className="min-h-9 rounded-md bg-brand px-3 text-xs font-semibold text-brand-teal">Xác nhận đăng ký</button>}
-        {can(PERMISSIONS.guestsEdit) && <button type="button" onClick={() => onEdit(guest)} className="min-h-9 rounded-md border border-brand px-3 text-xs font-semibold text-brand">Sửa</button>}
+        {can(PERMISSIONS.guestsEdit) && <button type="button" onClick={() => onEdit(guest)} className="min-h-9 rounded-md border border-brand px-3 text-xs font-semibold text-brand-link">Sửa</button>}
         {can(PERMISSIONS.guestsCheckin) && guest.registration_status === "confirmed" && <button type="button" onClick={() => guest.checkin_status === "checked_in" ? onUncheckin(guest) : onCheckin(guest)} className={`min-h-9 rounded-md px-3 text-xs font-semibold ${guest.checkin_status === "checked_in" ? "bg-green-50 text-green-700" : "bg-green-700 text-white"}`}>{guest.checkin_status === "checked_in" ? "Hoàn tác Check-in" : "Check-in"}</button>}
         {can(PERMISSIONS.guestsEdit) && <button type="button" onClick={() => onToggleVip(guest)} className="min-h-9 rounded-md border border-line px-3 text-xs font-semibold text-text-secondary">{vip ? "Bỏ VIP" : "Đặt VIP"}</button>}
         <div onClick={(event) => event.stopPropagation()}><GuestQr guestId={guest.id} guestName={guest.full_name} workshopId={workshopId} workshopName={workshopName} /></div>

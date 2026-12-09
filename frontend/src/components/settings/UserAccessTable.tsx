@@ -249,7 +249,7 @@ function WorkshopAccessEditor({
         {error && <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-2 text-xs text-error">{error}</div>}
         <p className="text-xs text-muted">Quyết định người này làm được gì với dữ liệu trong workshop (khách mời, check-in, thống kê). Khác với <strong className="font-semibold text-text-secondary">vai trò hệ thống</strong> ở cột bên cạnh.</p>
         <label className="flex items-center gap-3 rounded-md bg-brand/5 px-3 py-2">
-          <input type="checkbox" checked={Boolean(allRole)} disabled={saving} onChange={(event) => setAllRole(event.target.checked ? (user.all_workshops_role || defaultRole) : "")} className="h-4 w-4 accent-brand" />
+          <input type="checkbox" checked={Boolean(allRole)} disabled={saving} onChange={(event) => setAllRole(event.target.checked ? (user.all_workshops_role || defaultRole) : "")} className="h-[18px] w-[18px] accent-brand" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-ink">Tất cả workshop</span>
             <span className="block text-xs text-muted">Kể cả workshop tạo sau</span>
@@ -284,15 +284,15 @@ function WorkshopAccessEditor({
           const role = assigned[workshop.id];
           const changed = role !== original[workshop.id];
           return <li key={workshop.id} className={`flex items-center gap-3 px-4 py-1.5 ${role ? "bg-brand/[0.04]" : ""}`}>
-            <input id={`ws-${workshop.id}`} type="checkbox" checked={Boolean(role)} disabled={saving} onChange={(event) => toggle(workshop.id, event.target.checked)} className="h-4 w-4 shrink-0 accent-brand" />
+            <input id={`ws-${workshop.id}`} type="checkbox" checked={Boolean(role)} disabled={saving} onChange={(event) => toggle(workshop.id, event.target.checked)} className="h-[18px] w-[18px] shrink-0 accent-brand" />
             <label htmlFor={`ws-${workshop.id}`} className="min-w-0 flex-1 cursor-pointer text-sm text-ink">
               <span className="line-clamp-2">{workshop.name}</span>
-              {changed && <span className="text-[11px] font-medium text-amber-700">{!original[workshop.id] ? "Thêm mới" : !role ? "Sẽ thu hồi" : "Đổi vai trò"}</span>}
+              {changed && <span className="text-xs font-medium text-amber-700">{!original[workshop.id] ? "Thêm mới" : !role ? "Sẽ thu hồi" : "Đổi vai trò"}</span>}
             </label>
             {role && <select aria-label={`Vai trò tại ${workshop.name}`} value={role} disabled={saving} onChange={(event) => setAssigned((current) => ({ ...current, [workshop.id]: event.target.value }))} className={`${selectClass} shrink-0`}>
               {roles.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
             </select>}
-            {!role && original[workshop.id] && <span className="shrink-0 text-[11px] font-medium text-red-700">Sẽ thu hồi</span>}
+            {!role && original[workshop.id] && <span className="shrink-0 text-xs font-medium text-red-700">Sẽ thu hồi</span>}
           </li>;
         }) : <li className="px-4 py-6 text-center text-sm text-muted">Không có workshop phù hợp.</li>}
       </ul>
@@ -369,7 +369,7 @@ function AddMembersDialog({
         </div>
         <div className="flex items-center justify-between text-xs text-muted">
           <label className="flex cursor-pointer items-center gap-2">
-            <input type="checkbox" checked={allVisibleSelected} disabled={!visible.length || saving} onChange={(event) => setSelected((current) => event.target.checked ? Array.from(new Set([...current, ...visible.map((user) => user.id)])) : current.filter((id) => !visible.some((user) => user.id === id)))} className="h-4 w-4 accent-brand" />
+            <input type="checkbox" checked={allVisibleSelected} disabled={!visible.length || saving} onChange={(event) => setSelected((current) => event.target.checked ? Array.from(new Set([...current, ...visible.map((user) => user.id)])) : current.filter((id) => !visible.some((user) => user.id === id)))} className="h-[18px] w-[18px] accent-brand" />
             Chọn tất cả đang hiển thị
           </label>
           <span>Đã chọn <strong className="text-ink">{selected.length}</strong></span>
@@ -378,7 +378,7 @@ function AddMembersDialog({
       <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto" aria-label="Người dùng có thể thêm">
         {visible.length ? visible.map((user) => <li key={user.id}>
           <label className="flex cursor-pointer items-center gap-3 px-4 py-2.5 hover:bg-surface-muted/60">
-            <input type="checkbox" checked={selectedSet.has(user.id)} disabled={saving} onChange={(event) => setSelected((current) => event.target.checked ? [...current, user.id] : current.filter((id) => id !== user.id))} className="h-4 w-4 accent-brand" />
+            <input type="checkbox" checked={selectedSet.has(user.id)} disabled={saving} onChange={(event) => setSelected((current) => event.target.checked ? [...current, user.id] : current.filter((id) => id !== user.id))} className="h-[18px] w-[18px] accent-brand" />
             <Avatar user={user} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-ink">{user.name || user.email}</span>
@@ -643,7 +643,7 @@ export default function UserAccessTable() {
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-x-2 font-semibold text-ink">
         <span className="break-words">{user.name || "Chưa có tên"}</span>
-        {user.id === authUser?.id && <span className="rounded bg-surface-muted px-1.5 text-[11px] font-medium text-muted">Bạn</span>}
+        {user.id === authUser?.id && <span className="rounded bg-surface-muted px-1.5 text-xs font-medium text-muted">Bạn</span>}
       </div>
       <div className="truncate text-xs text-muted" title={user.enterprise_email || user.email || undefined}>{user.enterprise_email && user.enterprise_email !== user.email ? user.enterprise_email : user.account_type === "checkin_guest" ? "Khách check-in" : user.account_type === "local" ? "Tài khoản tạo trực tiếp" : "Tài khoản Lark"}</div>
     </div>
@@ -653,10 +653,10 @@ export default function UserAccessTable() {
     const identifier = user.account_type === "checkin_guest" ? user.username : user.email;
     return <div className="min-w-0 space-y-1">
       <div className="flex min-w-0 items-center gap-2">
-        <span className="shrink-0 rounded bg-surface-muted px-1.5 py-0.5 text-[11px] font-semibold text-text-secondary">{LOGIN_METHOD[user.account_type || "lark"]}</span>
+        <span className="shrink-0 rounded bg-surface-muted px-1.5 py-0.5 text-xs font-semibold text-text-secondary">{LOGIN_METHOD[user.account_type || "lark"]}</span>
         <span className="min-w-0 truncate font-mono text-xs text-ink" title={identifier || undefined}>{identifier || "—"}</span>
       </div>
-      <button type="button" onClick={() => openSessions(user)} className="inline-flex min-h-6 flex-wrap items-center gap-x-2 text-left text-xs text-muted hover:text-brand-teal" aria-label={`Xem phiên đăng nhập của ${displayName(user)}`}>
+      <button type="button" onClick={() => openSessions(user)} className="inline-flex min-h-8 flex-wrap items-center gap-x-2 text-left text-xs text-muted hover:text-brand-teal" aria-label={`Xem phiên đăng nhập của ${displayName(user)}`}>
         <span title={user.last_login_at ? formatDateTime(user.last_login_at) : undefined}>{user.last_login_at ? `Đăng nhập ${relativeTime(user.last_login_at)}` : "Chưa đăng nhập"}</span>
         {user.active_session_count ? <span className="inline-flex items-center gap-1 font-medium text-green-800"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-green-600" />{user.active_session_count} phiên</span> : null}
         <span aria-hidden className="text-brand-teal">›</span>

@@ -1,6 +1,5 @@
 "use client";
 
-import { Kanit } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LandingRenderer from "@/components/landing/LandingRenderer";
 import "@/components/landing/landing.css";
@@ -11,13 +10,6 @@ import {
 } from "@/components/landing/types";
 import { getWorkshopLandingPage, type WorkshopLandingPagePublic } from "@/lib/api";
 import { formatEventDate } from "@/lib/date-format";
-
-const kanit = Kanit({
-  subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  display: "swap",
-  variable: "--font-kanit",
-});
 
 export const dynamic = "force-dynamic";
 
@@ -37,14 +29,14 @@ export default function WorkshopLandingPage({ params }: { params: { slug: string
     };
   }, [params.slug]);
 
-  // Nền tối cho toàn trang khi ở landing (tránh lộ màu body khi overscroll)
+  // Nền trắng, chữ navy cho toàn trang khi ở landing (tránh lộ màu body khi overscroll)
   useEffect(() => {
     const body = document.body;
     const prevBg = body.style.background;
     const prevColor = body.style.color;
     const prevScrollBehavior = document.documentElement.style.scrollBehavior;
-    body.style.background = "#0C0C0C";
-    body.style.color = "#D7E2EA";
+    body.style.background = "#FFFFFF";
+    body.style.color = "#162D3C";
     document.documentElement.style.scrollBehavior = "smooth";
     return () => {
       body.style.background = prevBg;
@@ -96,9 +88,9 @@ export default function WorkshopLandingPage({ params }: { params: { slug: string
 
   if (error) {
     return (
-      <main className={`ws-landing ${kanit.variable}`}>
+      <main className="ws-landing">
         <div className="ws-state">
-          <p className="ws-state-kicker">Không thể mở trang</p>
+          <img className="ws-state-logo" src="/brand/lermao-logo.png" alt="Logo LerMao" width={56} height={54} />
           <h1 className="ws-state-title">Landing page chưa khả dụng</h1>
           <p className="ws-state-text">{error}</p>
         </div>
@@ -108,8 +100,9 @@ export default function WorkshopLandingPage({ params }: { params: { slug: string
 
   if (!landing || !content) {
     return (
-      <main className={`ws-landing ${kanit.variable}`} aria-busy="true">
+      <main className="ws-landing" aria-busy="true">
         <div className="ws-state">
+          <img className="ws-state-logo" src="/brand/lermao-logo.png" alt="Logo LerMao" width={56} height={54} />
           <p className="ws-state-text">Đang tải thông tin workshop…</p>
         </div>
       </main>
@@ -118,9 +111,9 @@ export default function WorkshopLandingPage({ params }: { params: { slug: string
 
   if (!landing.landing_content) {
     return (
-      <main className={`ws-landing ${kanit.variable}`}>
+      <main className="ws-landing">
         <div className="ws-state">
-          <p className="ws-state-kicker">Workshop</p>
+          <img className="ws-state-logo" src="/brand/lermao-logo.png" alt="Logo LerMao" width={56} height={54} />
           <h1 className="ws-state-title">{landing.name}</h1>
           <p className="ws-state-text">
             Nội dung landing page chưa được xuất bản. Vui lòng quay lại sau hoặc liên hệ ban tổ chức.
@@ -140,7 +133,7 @@ export default function WorkshopLandingPage({ params }: { params: { slug: string
   };
 
   return (
-    <main className={`ws-landing ${kanit.variable}`}>
+    <main className="ws-landing">
       <LandingRenderer
         content={content}
         meta={meta}

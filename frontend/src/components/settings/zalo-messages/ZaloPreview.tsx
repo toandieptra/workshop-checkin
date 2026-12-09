@@ -17,7 +17,7 @@ export default function ZaloPreview({
         </div>
         <div>
           <div className="text-sm font-bold text-ink">Workshop Check-in</div>
-          <div className="text-[11px] text-muted">Tin nhắn Zalo</div>
+          <div className="text-xs text-muted">Tin nhắn Zalo</div>
         </div>
       </div>
       <div className="max-h-[480px] space-y-2 overflow-y-auto pr-1">

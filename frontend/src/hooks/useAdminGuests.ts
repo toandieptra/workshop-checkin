@@ -13,6 +13,7 @@ export interface Workshop {
   event_time?: string | null;
   location?: string;
   auto_confirm_registration?: boolean;
+  zalo_group_url?: string | null;
 }
 
 export interface Guest {

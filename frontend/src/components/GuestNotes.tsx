@@ -128,7 +128,7 @@ export default function GuestNotes({ guestId, workshopId, onChanged }: { guestId
             <div className="whitespace-pre-wrap break-words text-sm leading-6 text-text-secondary">{note.content}</div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 text-xs text-muted">
               <span><strong className="font-semibold text-text-secondary">{note.author_name}</strong> · {formatDateTime(note.created_at)}</span>
-              {canEdit && <button type="button" onClick={() => startEdit(note)} className="min-h-8 px-2 font-semibold text-brand hover:underline">Sửa</button>}
+              {canEdit && <button type="button" onClick={() => startEdit(note)} className="min-h-8 px-2 font-semibold text-brand-link hover:underline">Sửa</button>}
             </div>
           </>}
         </article>;

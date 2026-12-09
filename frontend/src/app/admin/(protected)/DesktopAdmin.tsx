@@ -40,10 +40,10 @@ function normalizePhone(p: string | null | undefined): string {
 }
 
 function ZbsBadge({ label, delivery, onRetry }: { label: string; delivery?: ZbsDelivery; onRetry?: (delivery: ZbsDelivery) => void }) {
-  if (!delivery) return <span className="text-[10px] text-muted">{label}: chưa tạo</span>;
+  if (!delivery) return <span className="text-xs text-muted">{label}: chưa tạo</span>;
   const failed = delivery.status === "failed";
   const text = delivery.status === "delivered" ? "đã nhận" : delivery.status === "sent" ? "đã gửi" : delivery.status === "sending" ? "đang gửi" : delivery.status === "pending" ? "chờ gửi" : delivery.status === "expired" ? "quá hạn" : delivery.status === "cancelled" ? "đã hủy" : "lỗi";
-  return <span className={`text-[10px] ${failed ? "text-red-600" : delivery.status === "delivered" ? "text-green-700" : "text-muted"}`} title={delivery.last_error || ""}>{label}: {text}{failed && onRetry && <button className="ml-1 underline" onClick={() => onRetry(delivery)}>gửi lại</button>}</span>;
+  return <span className={`text-xs ${failed ? "text-red-600" : delivery.status === "delivered" ? "text-green-700" : "text-muted"}`} title={delivery.last_error || ""}>{label}: {text}{failed && onRetry && <button className="ml-1 underline" onClick={() => onRetry(delivery)}>gửi lại</button>}</span>;
 }
 
 function WelcomeLinkCard({ slug }: { slug: string }) {
@@ -62,16 +62,16 @@ function WelcomeLinkCard({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="bg-surface rounded-md border-2 border-red-500 p-5 flex flex-col items-center">
+    <div className="bg-surface rounded-md border border-line p-5 flex flex-col items-center">
       <div className="font-semibold text-brand-teal mb-1 flex items-center gap-1.5">
-        <span aria-hidden>🔗</span> LINK TRANG WELCOME
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg> Link màn hình chào
       </div>
       <div className="text-xs text-muted mb-3 text-center">
         Trang TV đón khách của riêng workshop này
       </div>
       <div className="w-full max-w-[280px] flex flex-col items-center gap-2">
         <div className="flex items-center gap-1.5 text-xs text-muted w-full">
-          <span aria-hidden>🌐</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg>
           <span className="truncate font-mono" title={url}>{url}</span>
         </div>
         <button
@@ -84,9 +84,9 @@ function WelcomeLinkCard({ slug }: { slug: string }) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="border border-brand text-brand px-3 py-1.5 rounded-sm text-sm hover:bg-brand/5 w-full text-center"
+          className="border border-brand text-brand-link px-3 py-1.5 rounded-sm text-sm hover:bg-brand/5 w-full text-center"
         >
-          Mở trang Welcome →
+          Mở màn hình chào
         </a>
       </div>
     </div>
@@ -337,9 +337,9 @@ export default function DesktopAdmin() {
 
   // ----- Render -----
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)] p-6 md:pb-px">
-      <div className="flex min-h-[calc(100dvh-6.5rem)] w-full flex-col md:h-[calc(var(--admin-vh)_-_5rem_-_1px)] md:min-h-0 md:overflow-y-auto">
-        <h1 className="text-2xl font-bold text-brand-teal mb-4">Khách mời</h1>
+    <div className="min-h-[calc(100dvh-var(--admin-top))] p-6 md:pb-px">
+      <div className="flex min-h-[calc(100dvh-6.5rem)] w-full flex-col md:h-[calc(var(--admin-vh)_-_var(--admin-top)_-_1.5rem_-_1px)] md:min-h-0 md:overflow-y-auto">
+        <h1 className="mb-5 text-[32px] font-extrabold leading-10 tracking-tight text-navy">Khách mời</h1>
         {msg && (
           <div className="mb-3 p-2 bg-brand/10 text-brand-teal rounded-sm text-sm flex items-center justify-between">
             <span>{msg}</span>
@@ -368,7 +368,7 @@ export default function DesktopAdmin() {
           <div className="order-1 bg-surface rounded-md border border-line p-4 mb-4 flex items-center gap-3 flex-wrap justify-between">
             <div className="w-full max-w-xl"><WorkshopPicker workshops={workshops} value={wid} onChange={setWid} /></div>
             <div className="flex items-center gap-2 flex-wrap">
-              {(can(PERMISSIONS.guestsCreate) || can(PERMISSIONS.guestsCreateOnly)) && <button type="button" onClick={() => setShowAddGuest((value) => !value)} className="min-h-10 rounded-md border border-brand bg-brand px-4 text-sm font-semibold text-brand-teal">{showAddGuest ? "Đóng form thêm khách" : "Thêm khách"}</button>}
+              {(can(PERMISSIONS.guestsCreate) || can(PERMISSIONS.guestsCreateOnly)) && <button type="button" onClick={() => setShowAddGuest((value) => !value)} className="min-h-10 rounded-md border border-brand bg-brand px-4 text-sm font-bold text-ink hover:bg-brand-accent">{showAddGuest ? "Đóng form thêm khách" : "Thêm khách"}</button>}
               {currentWorkshop && can(PERMISSIONS.giftsRedeem) && <button type="button" onClick={() => setShowGiftRedeem(true)} className="min-h-10 rounded-md border border-brand px-4 text-sm font-semibold text-brand-teal">Trao quà</button>}
               <button type="button" aria-expanded={showAdminTools} onClick={() => setShowAdminTools((value) => !value)} className="min-h-10 rounded-md border border-line px-4 text-sm font-semibold text-brand-teal">{showAdminTools ? "Ẩn công cụ quản trị" : "Công cụ quản trị"}</button>
             </div>
@@ -430,27 +430,27 @@ export default function DesktopAdmin() {
                 <hr className="my-5 border-line" />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 auto-rows-fr">
-                  <div className="bg-surface-muted border border-line rounded-md p-4">
+                  <div className="bg-white border border-line rounded-md p-4">
                     <div className="text-sm text-muted mt-1">Khách tham gia đã đăng ký</div>
-                    <div className="text-2xl font-bold text-brand-teal mt-2">
+                    <div className="text-2xl font-extrabold tabular-nums text-navy mt-2">
                       {totalRegistered} <span className="text-sm font-normal text-muted">khách</span>
                     </div>
                   </div>
-                  <div className="bg-surface-muted border border-line rounded-md p-4">
+                  <div className="bg-white border border-line rounded-md p-4">
                     <div className="text-sm text-muted mt-1">Số phiếu đăng ký</div>
-                    <div className="text-2xl font-bold text-ink mt-2">
+                    <div className="text-2xl font-extrabold tabular-nums text-ink mt-2">
                       {totalRecords} <span className="text-sm font-normal text-muted">phiếu</span>
                     </div>
                   </div>
-                  <div className="bg-green-50 border border-green-200 rounded-md p-4">
+                  <div className="bg-white border border-line rounded-md p-4">
                     <div className="text-sm text-muted mt-1">Khách đã check-in</div>
-                    <div className="text-2xl font-bold text-green-700 mt-2">
+                    <div className="text-2xl font-extrabold tabular-nums text-success mt-2">
                       {totalCheckedIn} <span className="text-sm font-normal text-muted">khách</span>
                     </div>
                   </div>
-                  <div className="bg-green-50 border border-green-200 rounded-md p-4">
+                  <div className="bg-white border border-line rounded-md p-4">
                     <div className="text-sm text-muted mt-1">Số phiếu đã check-in</div>
-                    <div className="text-2xl font-bold text-green-700 mt-2">
+                    <div className="text-2xl font-extrabold tabular-nums text-success mt-2">
                       {checkedInRecords} <span className="text-sm font-normal text-muted">phiếu</span>
                     </div>
                   </div>
@@ -459,8 +459,8 @@ export default function DesktopAdmin() {
 
               <div className="lg:col-span-3 flex flex-col gap-4 h-full">
                 <div className="bg-surface rounded-md border border-line p-5 flex flex-col items-center flex-1 justify-center">
-                  <div className="font-semibold text-brand-teal mb-1 flex items-center gap-1.5">
-                    QR CHECK-IN
+                  <div className="font-bold text-navy mb-1 flex items-center gap-1.5">
+                    Mã QR tự check-in
                   </div>
                   <div className="text-xs text-muted mb-3 text-center">Khách quét QR để tự check-in</div>
                   <QrDisplay workshopSlug={currentWorkshop.slug} size={160} showActions />
@@ -569,12 +569,13 @@ export default function DesktopAdmin() {
         {/* Guest list */}
         <section className="order-4 overflow-hidden bg-surface rounded-md border border-line mb-4 md:mb-0 flex min-h-[24rem] flex-col flex-1">
           <div className="bg-surface border-b border-line px-4 py-3 flex shrink-0 items-center justify-between gap-3 flex-wrap">
-            <h2 className="font-semibold text-brand-teal">
+            <h2 className="font-bold text-navy">
               {guestsLoading ? <span className="text-muted">Đang tải danh sách khách…</span> : <>Phiếu đã check-in: {checkedInRecords}/{totalRecords} · Khách đã check-in: {totalCheckedIn}/{totalRegistered}</>}
             </h2>
             <div className="flex items-center gap-2 flex-wrap">
               <select
                 className="border border-line rounded-sm px-3 py-2 text-sm"
+                aria-label="Lọc theo trạng thái check-in"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
               >
@@ -600,14 +601,14 @@ export default function DesktopAdmin() {
                   onChange={(e) => setSearch(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Escape") { if (search) setSearch(""); else e.currentTarget.blur(); } }}
                 />
-                <kbd aria-hidden className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-line bg-surface-muted px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+                <kbd aria-hidden className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-line bg-surface-muted px-1.5 py-0.5 font-sans text-xs font-medium text-muted">{isMac ? "⌘K" : "Ctrl K"}</kbd>
               </div>
               <label className="flex items-center gap-1.5 text-sm cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={showDuplicateOnly}
                   onChange={(e) => setShowDuplicateOnly(e.target.checked)}
-                  className="w-4 h-4 rounded accent-brand-teal"
+                  className="h-[18px] w-[18px] rounded accent-brand-teal"
                 />
                 <span className={showDuplicateOnly ? "text-red-600 font-semibold" : "text-muted"}>Trùng SĐT</span>
               </label>
@@ -621,7 +622,7 @@ export default function DesktopAdmin() {
                 <tr>
                   {canBroadcast && <th className="w-10 px-3 py-2">
                     <input type="checkbox" aria-label="Chọn tất cả khách đang lọc" checked={allVisibleSelected} onChange={toggleSelectAll}
-                      className="h-4 w-4 cursor-pointer rounded accent-brand-teal" title={`Chọn tất cả ${visibleGuests.length} khách đang lọc`} />
+                      className="h-[18px] w-[18px] cursor-pointer rounded accent-brand-teal" title={`Chọn tất cả ${visibleGuests.length} khách đang lọc`} />
                   </th>}
                   {visibleColumns.name && <th className="px-3 py-2 font-medium min-w-[200px]">Tên khách</th>}
                   {visibleColumns.phone && <th className="px-3 py-2 font-medium">SĐT</th>}
@@ -658,7 +659,7 @@ export default function DesktopAdmin() {
                      >
                         {canBroadcast && <td className="px-3 py-2 align-top" data-row-action>
                           <input type="checkbox" aria-label={`Chọn ${g.full_name}`} checked={selectedIds.has(g.id)} onChange={() => toggleSelect(g)}
-                            className="mt-0.5 h-4 w-4 cursor-pointer rounded accent-brand-teal" />
+                            className="mt-0.5 h-[18px] w-[18px] cursor-pointer rounded accent-brand-teal" />
                         </td>}
                         {visibleColumns.name && <td className="px-3 py-2 align-top">
                          <div className="flex items-start justify-between gap-3">
@@ -778,7 +779,7 @@ export default function DesktopAdmin() {
                            </button>}
                            {can(PERMISSIONS.guestsEdit) && <button
                              onClick={(event) => { event.stopPropagation(); openEdit(g); }}
-                            className="rounded-sm border border-line px-2 py-1 text-xs text-brand hover:bg-surface-muted"
+                            className="rounded-sm border border-line px-2 py-1 text-xs text-brand-link hover:bg-surface-muted"
                           >
                             Sửa
                           </button>}

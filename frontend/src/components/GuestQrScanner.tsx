@@ -179,7 +179,7 @@ export default function GuestQrScanner({
         <div className="px-4 py-3 flex items-center justify-between border-b border-line">
           <div>
             <h2 className="font-heading font-bold text-brand-teal">{canGift ? (canCheckin ? "Quét QR check-in / trao quà" : "Quét QR trao quà") : "Quét QR check-in"}</h2>
-            <p className="text-[11px] text-muted">{message}</p>
+            <p className="text-xs text-muted">{message}</p>
           </div>
           <button type="button" onClick={onClose} className="w-11 h-11 rounded-md border border-line text-brand-teal" aria-label="Đóng">×</button>
         </div>

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#162d3c" };
 
 export default function SurveyLayout({ children }: { children: React.ReactNode }) {
   return <div className={montserrat.variable} style={{ fontFamily: "var(--lm-montserrat), Montserrat, system-ui, sans-serif" }}>{children}</div>;

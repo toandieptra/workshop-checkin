@@ -169,7 +169,7 @@ export default function GiftRedeemModal({ workshopId, workshopName, onClose, onR
                 <label className="sr-only" htmlFor="gift-code">Mã nhập tay</label>
                 <input id="gift-code" value={manual} onChange={(e) => setManual(e.target.value.toUpperCase())} placeholder="Mã nhập tay, VD: SMEC-L47C" autoComplete="off" autoCapitalize="characters"
                   className="min-h-12 min-w-0 flex-1 rounded-md border border-line px-3 font-mono text-base tracking-widest" />
-                <button type="submit" disabled={!manual.trim()} className="min-h-12 rounded-md border border-brand px-4 font-semibold text-brand-accent disabled:opacity-40">Kiểm tra</button>
+                <button type="submit" disabled={!manual.trim()} className="min-h-12 rounded-md border border-brand px-4 font-semibold text-brand-link disabled:opacity-40">Kiểm tra</button>
               </form>
             </>
           )}

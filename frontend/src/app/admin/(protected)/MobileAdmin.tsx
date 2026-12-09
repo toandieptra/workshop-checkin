@@ -3,11 +3,11 @@ import { memo, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { PERMISSIONS } from "@/lib/permissions";
 import QrDisplay from "@/components/QrDisplay";
+import QRCode from "react-qr-code";
 import { useAdminGuests, type Guest, type NewGuestInput, type ZbsDelivery, type DuplicatedGuestInfo } from "@/hooks/useAdminGuests";
 import { api } from "@/lib/api";
 import { BUSINESS_MODEL_OPTIONS } from "@/lib/business-models";
 import { GUEST_SOURCE_OPTIONS } from "@/lib/guest-sources";
-import GuestQr from "@/components/GuestQr";
 import GuestQrScanner from "@/components/GuestQrScanner";
 import GiftRedeemModal from "@/components/GiftRedeemModal";
 import CheckinDialog from "@/components/CheckinDialog";
@@ -92,15 +92,6 @@ function IconArrowUp(props: IconProps) {
   );
 }
 
-function IconChevronDown(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
-}
-
 function IconQrCode(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
@@ -109,6 +100,27 @@ function IconQrCode(props: IconProps) {
       <rect x="14" y="3" width="7" height="7" />
       <rect x="3" y="14" width="7" height="7" />
       <path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20v.01" />
+    </svg>
+  );
+}
+
+function IconShare(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+    </svg>
+  );
+}
+
+function IconUserPlus(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" />
+      <path d="M19 8v6M16 11h6" />
     </svg>
   );
 }
@@ -176,7 +188,7 @@ function ZbsBadge({ label, delivery, onRetry }: { label: string; delivery?: ZbsD
   if (!delivery) return null;
   const failed = delivery.status === "failed";
   const text = delivery.status === "delivered" ? "✓" : delivery.status === "sent" ? "đã gửi" : delivery.status === "pending" ? "chờ" : delivery.status === "sending" ? "đang" : delivery.status === "expired" ? "quá hạn" : delivery.status === "cancelled" ? "đã hủy" : "lỗi";
-  return <span className={`text-[10px] ${failed ? "text-red-600" : "text-muted"}`} title={delivery.last_error || ""}>{label}:{text}{failed && onRetry && <button className="ml-1 underline" onClick={() => onRetry(delivery)}>lại</button>}</span>;
+  return <span className={`text-xs ${failed ? "text-red-600" : "text-muted"}`} title={delivery.last_error || ""}>{label}:{text}{failed && onRetry && <button className="ml-1 underline" onClick={() => onRetry(delivery)}>lại</button>}</span>;
 }
 
 /** Format ISO date → "HH:MM". Trả "—" nếu không parse được. */
@@ -263,12 +275,21 @@ export default function MobileAdmin() {
   const can = (permission: string) => canForWorkshop(permission, wid);
   const accessKey = JSON.stringify([user?.permissions, user?.workshop_access]);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [zaloCopied, setZaloCopied] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [showGiftRedeem, setShowGiftRedeem] = useState(false);
   const [giftCode, setGiftCode] = useState<string | null>(null);
   const [checkinGuest, setCheckinGuest] = useState<Guest | null>(null);
   const [showEventTools, setShowEventTools] = useState(false);
+  const eventToolsRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(showEventTools, eventToolsRef);
+  useEffect(() => {
+    if (!showEventTools) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setShowEventTools(false); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [showEventTools]);
   const [origin, setOrigin] = useState(getPublicOrigin);
   const [editGuest, setEditGuest] = useState<DuplicatedGuestInfo | null>(null);
 
@@ -320,6 +341,18 @@ export default function MobileAdmin() {
     }
   };
 
+  const zaloGroupUrl = currentWorkshop?.zalo_group_url?.trim() || "";
+  const copyZaloLink = async () => {
+    if (!zaloGroupUrl) return;
+    try {
+      await navigator.clipboard.writeText(zaloGroupUrl);
+      setZaloCopied(true);
+      setTimeout(() => setZaloCopied(false), 1500);
+    } catch {
+      setMsg("Không thể copy link nhóm Zalo");
+    }
+  };
+
   const checkedInRecordCount = guests.filter((guest) => guest.checkin_status === "checked_in").length;
   const notCheckedInRecordCount = Math.max(0, totalRecords - checkedInRecordCount);
   const { host: welcomeHost, rest: welcomeRest } = splitUrl(welcomeUrl);
@@ -346,13 +379,16 @@ export default function MobileAdmin() {
         <div className="px-3 pt-3 pb-2.5 flex items-center gap-2">
           <div className="flex-1 min-w-0"><WorkshopPicker workshops={workshops} value={wid} onChange={setWid} compact /></div>
           {currentWorkshop && (
-            <span
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-success shrink-0"
-              aria-label="Workshop đang được chọn"
+            <button
+              type="button"
+              onClick={() => setShowEventTools(true)}
+              aria-haspopup="dialog"
+              aria-label="Công cụ sự kiện: mã QR check-in, màn hình chào, nhóm Zalo"
+              title="Công cụ sự kiện"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border-strong bg-surface text-navy active:bg-surface-muted"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-success" />
-              Đang chọn
-            </span>
+              <IconShare className="h-5 w-5" />
+            </button>
           )}
         </div>
         {currentWorkshop && (currentWorkshop.event_date || currentWorkshop.event_time || currentWorkshop.location) && (
@@ -396,12 +432,14 @@ export default function MobileAdmin() {
 
       {/* ======= 3. Search + status dropdown + Thêm khách ======= */}
       <section className="px-3 mt-3">
-        <div className="relative">
+        <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
           <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
           <input
             type="search"
-            className="w-full pl-9 pr-9 py-2.5 border border-line rounded-md text-sm bg-surface [&::-webkit-search-cancel-button]:appearance-none text-brand-teal placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none"
+            className="h-12 w-full pl-9 pr-9 border border-line rounded-md text-base bg-surface [&::-webkit-search-cancel-button]:appearance-none text-brand-teal placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none"
             placeholder="Tìm tên, SĐT, công ty..."
+            aria-label="Tìm khách"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -415,45 +453,50 @@ export default function MobileAdmin() {
             </button>
           )}
         </div>
+          {(can(PERMISSIONS.guestsCheckin) || can(PERMISSIONS.giftsRedeem)) && <button
+            type="button"
+            onClick={() => setShowScanner(true)}
+            disabled={!currentWorkshop}
+            aria-label="Quét mã QR khách hoặc mã quà"
+            title="Quét mã QR"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-navy text-white active:bg-navy-2 disabled:opacity-40"
+          >
+            <IconQrCode className="h-6 w-6" />
+          </button>}
+          {(can(PERMISSIONS.guestsCreate) || can(PERMISSIONS.guestsCreateOnly)) && <button
+            type="button"
+            onClick={() => openAddForm()}
+            aria-label="Thêm khách"
+            title="Thêm khách"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border-strong bg-surface text-navy active:bg-surface-muted"
+          >
+            <IconUserPlus className="h-6 w-6" />
+          </button>}
+        </div>
 
-        <div className="flex gap-2 mt-2">
-          <div className="grid grid-cols-3 gap-1 flex-1 min-w-0" aria-label="Lọc trạng thái check-in">
+        <div className="mt-2 flex flex-col gap-2">
+          <div role="group" className="grid grid-cols-3 gap-1 rounded-md bg-surface-muted p-1" aria-label="Lọc trạng thái check-in">
             {([
               ["all", "Tất cả", totalRecords],
-              ["not_checked_in", "Chưa", notCheckedInRecordCount],
-              ["checked_in", "Đã", checkedInRecordCount],
+              ["not_checked_in", "Chưa đến", notCheckedInRecordCount],
+              ["checked_in", "Đã đến", checkedInRecordCount],
             ] as const).map(([value, label, count]) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={statusFilter === value}
                 onClick={() => setStatusFilter(value)}
-                className={`min-h-11 rounded-md border px-1 text-xs font-semibold ${statusFilter === value ? "border-brand bg-brand text-brand-teal" : "border-line bg-surface text-text-secondary"}`}
+                className={`min-h-10 whitespace-nowrap rounded-sm px-1 text-sm transition-colors ${statusFilter === value ? "bg-white font-bold text-ink" : "font-semibold text-text-secondary"}`}
               >
-                {label} <span className="font-mono">{count}</span>
+                {label} <span className="tabular-nums">{count}</span>
               </button>
             ))}
           </div>
-          {(can(PERMISSIONS.guestsCheckin) || can(PERMISSIONS.giftsRedeem)) && <button
-            onClick={() => setShowScanner(true)}
-            disabled={!currentWorkshop}
-            className="inline-flex items-center justify-center gap-1 h-11 px-3 rounded-md text-[13px] font-bold border border-brand text-brand-teal bg-surface active:bg-cyan-pale shrink-0 disabled:opacity-40"
-          >
-            <IconQrCode className="w-3.5 h-3.5" />
-            Quét QR
-          </button>}
-          {(can(PERMISSIONS.guestsCreate) || can(PERMISSIONS.guestsCreateOnly)) && <button
-            onClick={() => openAddForm()}
-            className="inline-flex items-center justify-center gap-1 h-11 px-3 rounded-md text-[13px] font-bold border bg-brand text-brand-teal border-brand active:opacity-90 shrink-0"
-          >
-            <IconPlus className="w-3.5 h-3.5" />
-            Thêm
-          </button>}
         </div>
 
 
         {filterActive && (
-          <p className="text-[11px] text-muted mt-2">
+          <p className="text-xs text-muted mt-2">
             Hiển thị <strong className="text-brand-teal">{visibleGuests.length}</strong>{" "}
             trong <strong className="text-brand-teal">{totalRecords}</strong> phiếu
           </p>
@@ -492,29 +535,59 @@ export default function MobileAdmin() {
         )}
       </section>
 
-      {currentWorkshop && (
-        <section className="mx-3 mt-3 overflow-hidden rounded-md border border-line bg-surface">
-          <button type="button" aria-expanded={showEventTools} onClick={() => setShowEventTools((value) => !value)} className="flex min-h-11 w-full items-center justify-between px-3 text-sm font-semibold text-brand-teal">
-            <span className="inline-flex items-center gap-2"><IconQrCode className="h-4 w-4" />Công cụ sự kiện</span>
-            <IconChevronDown className={`h-4 w-4 transition-transform ${showEventTools ? "rotate-180" : ""}`} />
-          </button>
-          {showEventTools && <div className="grid grid-cols-2 gap-3 border-t border-line p-3">
-            <div className="bg-surface border border-line rounded-md p-3 flex flex-col items-center shadow-sm">
+      {showEventTools && currentWorkshop && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-labelledby="event-tools-title">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setShowEventTools(false)} aria-hidden="true" />
+          <div ref={eventToolsRef} className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-xl animate-sheet-up">
+            <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-surface px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <h2 id="event-tools-title" className="text-base font-bold leading-tight text-navy">Công cụ sự kiện</h2>
+                <p className="truncate text-xs text-text-secondary">{currentWorkshop.name}</p>
+              </div>
+              <button type="button" onClick={() => setShowEventTools(false)} aria-label="Đóng" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-navy active:bg-surface-muted">
+                <IconClose className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 p-4">
+            <div className="bg-surface border border-line rounded-md p-3 flex flex-col items-center">
               <PanelLabel icon={<IconQrCode className="w-3 h-3" />}>QR Check-in</PanelLabel>
               <div className="flex-1 flex items-center justify-center w-full"><QrDisplay workshopSlug={currentWorkshop.slug} size={108} showUrl={false} /></div>
             </div>
-            <div className="bg-surface border border-error rounded-md p-3 flex flex-col shadow-sm">
-              <PanelLabel icon={<IconLink className="w-3 h-3" />} className="text-error">Link Welcome</PanelLabel>
+            <div className="bg-surface border border-line rounded-md p-3 flex flex-col">
+              <PanelLabel icon={<IconLink className="w-3 h-3" />}>Màn hình chào</PanelLabel>
               <div className="font-mono text-xs leading-[1.35] rounded-md bg-surface-muted px-2 py-1.5 my-2 break-all flex-1 min-h-[40px] flex items-center" title={welcomeUrl}>
-                {welcomeUrl ? <><span className="text-brand-teal font-medium">{welcomeHost}</span><span className="text-text-secondary">{welcomeRest}</span></> : <span className="text-muted">—</span>}
+                {welcomeUrl ? <span><span className="text-brand-teal font-medium">{welcomeHost}</span><span className="text-text-secondary">{welcomeRest}</span></span> : <span className="text-muted">—</span>}
               </div>
               <div className="grid grid-cols-2 gap-1.5 mt-auto">
                 <button onClick={copyWelcomeLink} className="min-h-11 rounded-sm text-xs font-semibold border border-line bg-surface-muted text-brand-teal">{linkCopied ? "Đã copy" : "Sao chép"}</button>
                 <a href={welcomeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-sm text-xs font-bold border border-brand bg-brand text-brand-teal">Mở</a>
               </div>
             </div>
-          </div>}
-        </section>
+            <div className="col-span-2 rounded-md border border-line bg-surface p-3">
+              <PanelLabel icon={<IconUser className="w-3 h-3" />}>Nhóm Zalo của workshop</PanelLabel>
+              {zaloGroupUrl ? (
+                <div className="mt-2 flex gap-3">
+                  <div className="w-[116px] shrink-0 rounded-md border border-line bg-white p-2">
+                    <QRCode value={zaloGroupUrl} size={100} fgColor="#162D3C" style={{ width: "100%", height: "auto" }} aria-label="Mã QR tham gia nhóm Zalo" />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <p className="text-xs leading-[1.4] text-text-secondary">Cho khách quét để vào nhóm Zalo của buổi này.</p>
+                    <div className="break-all rounded-md bg-surface-muted px-2 py-1.5 font-mono text-xs leading-[1.35] text-brand-teal" title={zaloGroupUrl}>
+                      {zaloGroupUrl.replace(/^https?:\/\//, "")}
+                    </div>
+                    <div className="mt-auto grid grid-cols-2 gap-1.5">
+                      <button type="button" onClick={copyZaloLink} className="min-h-11 rounded-sm border border-line bg-surface-muted text-xs font-semibold text-brand-teal">{zaloCopied ? "Đã copy" : "Sao chép"}</button>
+                      <a href={zaloGroupUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-sm border border-brand bg-brand text-xs font-bold text-brand-teal">Mở nhóm</a>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-muted">Workshop này chưa có link nhóm Zalo. Thêm link ở trang Workshop.</p>
+              )}
+            </div>
+          </div>
+          </div>
+        </div>
       )}
 
       {/* ======= 6. Add-customer bottom sheet ======= */}
@@ -599,7 +672,7 @@ function PanelLabel({
 }) {
   return (
     <div
-      className={`flex items-center gap-1 text-[10px] font-semibold tracking-wide text-brand-teal ${className}`}
+      className={`flex items-center gap-1 text-xs font-semibold tracking-wide text-brand-teal ${className}`}
     >
       {icon}
       {children}
@@ -626,7 +699,7 @@ function KpiCard({
   const valueCls = tone === "success" ? "text-success" : "text-brand-teal";
   return (
     <div className={`${cls} border rounded-md px-2 py-2 text-center min-h-[64px] flex flex-col justify-center`}>
-      <div className={`text-[10px] font-medium tracking-wide leading-tight ${labelCls}`}>{label}</div>
+      <div className={`text-xs font-medium tracking-wide leading-tight ${labelCls}`}>{label}</div>
       {loading
         ? <div aria-label="Đang tải" className="mx-auto mt-1 h-5 w-8 animate-pulse rounded bg-white/70 motion-reduce:animate-none" />
         : <div className={`text-[18px] font-bold leading-tight mt-0.5 font-heading ${valueCls}`}>{value}</div>}
@@ -773,16 +846,16 @@ const GuestCard = memo(function GuestCard({
           </div>
           <div className="flex items-center gap-1 mt-1 flex-wrap">
             {vip && (
-              <span className="inline-flex items-center gap-0.5 h-5 px-1.5 rounded text-[10px] font-semibold bg-brand-gold text-brand-gold-dark">
+              <span className="inline-flex items-center gap-0.5 h-5 px-1.5 rounded text-xs font-semibold bg-brand-gold text-brand-gold-dark">
                 <IconStar filled className="w-2.5 h-2.5" />
                 VIP
               </span>
             )}
-            <span className={`inline-flex h-5 items-center rounded px-1.5 text-[10px] font-semibold ${g.registration_status === "confirmed" ? "bg-green-50 text-green-700" : "bg-amber-100 text-amber-800"}`}>
+            <span className={`inline-flex h-5 items-center rounded px-1.5 text-xs font-semibold ${g.registration_status === "confirmed" ? "bg-green-50 text-green-700" : "bg-amber-100 text-amber-800"}`}>
               {g.registration_status === "confirmed" ? "Đã xác nhận" : "Chờ xác nhận"}
             </span>
             {g.role_title && (
-              <span className="inline-flex items-center h-5 px-1.5 rounded text-[10px] font-semibold bg-surface-muted text-brand-teal">
+              <span className="inline-flex items-center h-5 px-1.5 rounded text-xs font-semibold bg-surface-muted text-brand-teal">
                 {g.role_title}
               </span>
             )}
@@ -791,7 +864,7 @@ const GuestCard = memo(function GuestCard({
           </div>
         </div>
         <span
-          className={`inline-flex items-center gap-0.5 text-[11px] font-semibold rounded-md px-1.5 py-1 shrink-0 ${
+          className={`inline-flex items-center gap-0.5 text-xs font-semibold rounded-md px-1.5 py-1 shrink-0 ${
             delta && delta > 0
               ? "bg-error/10 text-error"
               : delta && delta < 0
@@ -805,7 +878,7 @@ const GuestCard = memo(function GuestCard({
           {delta ? ` (${delta > 0 ? "+" : ""}${delta})` : ""}
         </span>
         {(checked || (g.gifts_redeemed || 0) > 0) && (
-          <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold rounded-md px-1.5 py-1 shrink-0 bg-surface-muted text-text-secondary"
+          <span className="inline-flex items-center gap-0.5 text-xs font-semibold rounded-md px-1.5 py-1 shrink-0 bg-surface-muted text-text-secondary"
             title="Quà khảo sát đã trao / số khách đã check-in">
             Quà {g.gifts_redeemed || 0}/{checked ? (g.actual_party_size ?? registered) : 0}
           </span>
@@ -834,14 +907,14 @@ const GuestCard = memo(function GuestCard({
           </span>
         )}
       </div>
-      <div className="mt-2 text-[11px] leading-5 text-muted">
+      <div className="mt-2 text-xs leading-5 text-muted">
         <span>Nguồn: <strong className="font-medium text-brand-teal">{g.source === "Khác" && g.source_detail ? `Khác: ${g.source_detail}` : g.source || "—"}</strong></span>
         <span className="mx-1.5">·</span>
         <span>Người tạo: <strong className="font-medium text-brand-teal">{g.creator_name || "—"}</strong></span>
       </div>
 
       {/* Row 3: CTA + VIP toggle */}
-      <div className="mt-3 grid grid-cols-[1fr_44px_80px] gap-2 [@media(pointer:fine)]:grid-cols-[1fr_44px_80px_44px]">
+      <div className="mt-3 grid grid-cols-[1fr_44px] gap-2 [@media(pointer:fine)]:grid-cols-[1fr_44px_44px]">
         {g.registration_status !== "confirmed" ? (can(PERMISSIONS.guestsEdit) ? (
           <button
             onClick={guardAction(onConfirmRegistration)}
@@ -883,12 +956,6 @@ const GuestCard = memo(function GuestCard({
         >
           <IconStar filled={vip} className="w-4 h-4" />
         </button>}
-        <GuestQr
-          guestId={g.id}
-          guestName={g.full_name}
-          workshopId={workshopId}
-          workshopName={workshopName}
-        />
         {can(PERMISSIONS.guestsDelete) && <button
           type="button"
           onClick={guardAction(onDelete)}
@@ -917,7 +984,7 @@ function EmptyStateAddCustomer({
 }) {
   return (
     <div className="py-8 px-3 text-center bg-surface border border-dashed border-brand/40 rounded-md">
-      <div className="w-10 h-10 mx-auto rounded-full bg-brand/10 text-brand inline-flex items-center justify-center mb-2">
+      <div className="w-10 h-10 mx-auto rounded-full bg-brand/10 text-brand-link inline-flex items-center justify-center mb-2">
         <IconSearch className="w-5 h-5" />
       </div>
       <p className="text-sm text-brand-teal font-semibold leading-snug">
@@ -925,11 +992,11 @@ function EmptyStateAddCustomer({
         {query ? (
           <>
             {" "}
-            <span className="font-mono text-brand">“{query}”</span>
+            <span className="font-mono text-brand-link">“{query}”</span>
           </>
         ) : null}
       </p>
-      <p className="text-[11px] text-muted mt-1">
+      <p className="text-xs text-muted mt-1">
         Có thể khách ngoài danh sách — thêm nhanh để check-in.
       </p>
       <button
@@ -981,14 +1048,14 @@ function AddCustomerSheet({
 
         {/* Header */}
         <div className="px-4 pt-2 pb-3 flex items-center gap-2 border-b border-line">
-          <div className="w-7 h-7 rounded-full bg-brand/10 text-brand inline-flex items-center justify-center shrink-0">
+          <div className="w-7 h-7 rounded-full bg-brand/10 text-brand-link inline-flex items-center justify-center shrink-0">
             <IconUser className="w-3.5 h-3.5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="font-heading font-bold text-[15px] text-brand-teal leading-tight">
               Thêm khách nhanh
             </div>
-            <p className="text-[11px] text-muted leading-tight">
+            <p className="text-xs text-muted leading-tight">
               Thêm và check-in sau khi xác minh
             </p>
           </div>
@@ -1082,7 +1149,7 @@ function AddCustomerSheet({
                   onChange={(e) =>
                     setNewGuest({ ...newGuest, is_vip: e.target.checked })
                   }
-                  className="w-4 h-4 accent-brand"
+                  className="h-[18px] w-[18px] accent-brand"
                 />
                 <IconStar filled={newGuest.is_vip} className="w-3.5 h-3.5 text-brand-gold" />
                 Đánh dấu VIP
@@ -1220,14 +1287,14 @@ function EditCustomerSheet({
           <div className="w-10 h-1 rounded-full bg-border-strong opacity-50" />
         </div>
         <div className="px-4 pt-2 pb-3 flex items-center gap-2 border-b border-line">
-          <div className="w-7 h-7 rounded-full bg-brand/10 text-brand inline-flex items-center justify-center shrink-0">
+          <div className="w-7 h-7 rounded-full bg-brand/10 text-brand-link inline-flex items-center justify-center shrink-0">
             <IconUser className="w-3.5 h-3.5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="font-heading font-bold text-[15px] text-brand-teal leading-tight">
               Sửa thông tin khách
             </div>
-            <p className="text-[11px] text-muted leading-tight">
+            <p className="text-xs text-muted leading-tight">
               SĐT này đã có trong workshop
             </p>
           </div>
@@ -1299,7 +1366,7 @@ function EditCustomerSheet({
                   type="checkbox"
                   checked={form.is_vip}
                   onChange={(e) => setForm({ ...form, is_vip: e.target.checked })}
-                  className="w-4 h-4 rounded accent-brand-teal"
+                  className="h-[18px] w-[18px] rounded accent-brand-teal"
                 />
                 Khách VIP
               </label>
@@ -1354,7 +1421,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-[11px] font-semibold text-text-secondary mb-1">
+      <span className="block text-xs font-semibold text-text-secondary mb-1">
         {label}
         {required && <span className="text-error ml-0.5">*</span>}
       </span>

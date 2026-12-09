@@ -3,20 +3,42 @@
 @tailwind utilities;
 
 :root {
-  --brand: #00b7cc;
-  --brand-accent: #00a5b5;
-  --brand-teal: #0d3b42;
+  /* LerMao design system */
+  --brand: #5fb7f4;
+  --brand-accent: #47a6ea;
+  --brand-teal: #162d3c;
+  --lm-navy: #162d3c;
+  --lm-crimson: #dd2746;
+  --lm-gold: #f6b31f;
+  --lm-link: #005a9f;
   /* Chiều cao viewport "thật" — bù hệ số zoom của body ở desktop (xem @media bên dưới). */
   --admin-vh: 100dvh;
+  /* Chiều cao thanh trên cùng của khu quản trị: có ở điện thoại, desktop dùng sidebar nên = 0. */
+  --admin-top: 3.5rem;
+}
+
+@media (min-width: 768px) {
+  :root { --admin-top: 0px; }
+}
+
+@font-face {
+  font-family: "SVN Cookies";
+  src: url("/survey/SVN-Cookies-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 html, body {
   padding: 0;
   margin: 0;
-  font-family: "Be Vietnam Pro", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
-  background: #e8f4f5;
-  color: #0d3b42;
+  font-family: Montserrat, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  background: #f5f5f5;
+  color: #000000;
+  -webkit-font-smoothing: antialiased;
 }
+
+.font-variant-tabular { font-variant-numeric: tabular-nums; }
 
 * { box-sizing: border-box; }
 
@@ -100,7 +122,8 @@ input[data-action-pending] { pointer-events: none; opacity: 0.6; }
 }
 
 .font-heading {
-  font-family: Montserrat, Manrope, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: Montserrat, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 /* ============================================================
@@ -114,8 +137,8 @@ input[data-action-pending] { pointer-events: none; opacity: 0.6; }
 .animate-toast-in { animation: toast-in 200ms cubic-bezier(0.4, 0, 0.2, 1); }
 
 @keyframes pulse-live {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 139, 143, 0.55); }
-  70%      { box-shadow: 0 0 0 6px rgba(46, 139, 143, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 139, 87, 0.55); }
+  70%      { box-shadow: 0 0 0 6px rgba(46, 139, 87, 0); }
 }
 .animate-pulse-live { animation: pulse-live 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 
@@ -135,8 +158,22 @@ input[data-action-pending] { pointer-events: none; opacity: 0.6; }
 
 @layer base {
   :where(button, a, input, select, textarea):focus-visible {
-    outline: 2px solid #0d3b42;
+    outline: 2px solid #005a9f;
     outline-offset: 2px;
+  }
+
+  /* Vùng bấm tối thiểu (WCAG 2.2 target size 24px, kể cả khi desktop thu nhỏ 0.9).
+     Đặt ở base nên class min-h-* riêng của từng nút vẫn thắng. */
+  :where(button, [role="button"], select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"])) {
+    min-height: 28px;
+  }
+
+  :where(input[type="checkbox"], input[type="radio"]) {
+    cursor: pointer;
+  }
+
+  :where(button, [role="button"], a) {
+    touch-action: manipulation;
   }
 }
 
@@ -182,7 +219,7 @@ input[data-action-pending] { pointer-events: none; opacity: 0.6; }
     position: sticky;
     top: 0;
     z-index: 10;
-    background: #f3f7f7;
+    background: #f5f5f5;
   }
 
   /* Footer phân trang — con cuối của card bảng, dính đáy scrollport khi card cao hơn viewport. */

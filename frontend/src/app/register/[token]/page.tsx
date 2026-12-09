@@ -8,10 +8,7 @@ import {
 import { GUEST_SOURCE_OPTIONS } from "@/lib/guest-sources";
 import { formatEventDateTime, shortLocation } from "@/lib/date-format";
 import QRCode from "react-qr-code";
-import { Kanit } from "next/font/google";
 import "./landing-form.css";
-
-const kanit = Kanit({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700"], variable: "--registration-font" });
 
 // Trang phụ thuộc token ở runtime → không prerender tĩnh.
 export const dynamic = "force-dynamic";
@@ -42,7 +39,7 @@ export default function RegisterPage({
   useEffect(() => {
     if (!landingTheme) return;
     const previous = document.body.style.background;
-    document.body.style.background = "#14121a";
+    document.body.style.background = "#FFFFFF";
     return () => { document.body.style.background = previous; };
   }, [landingTheme]);
 
@@ -252,125 +249,104 @@ export default function RegisterPage({
   const selectedWorkshop = workshopOptions.find((w) => w.id === workshopId) || workshopOptions[0];
   const selectedZaloGroupUrl = selectedWorkshop?.zalo_group_url || form?.zalo_group_url || "";
 
+  const chosenWorkshop = workshopOptions.find((w) => w.id === workshopId) || (workshopOptions.length === 1 ? workshopOptions[0] : undefined);
+  const headerTitle = chosenWorkshop?.name || "Đăng ký workshop";
+  const headerMeta = chosenWorkshop
+    ? [
+        chosenWorkshop.event_date || chosenWorkshop.event_time
+          ? formatEventDateTime(chosenWorkshop.event_date, chosenWorkshop.event_time, true)
+          : "",
+        shortLocation(chosenWorkshop.location),
+      ].filter(Boolean).join(" · ")
+    : "";
+
   return (
-    <main data-theme={landingTheme ? "landing" : undefined} className={landingTheme ? `landing-registration ${kanit.variable}` : embedded ? "bg-white text-brand-teal" : "min-h-screen bg-[radial-gradient(circle_at_12%_18%,rgba(0,183,204,0.14),transparent_32%),radial-gradient(circle_at_90%_10%,rgba(201,168,76,0.10),transparent_24%),linear-gradient(180deg,#FFFFFF_0%,#E8F4F5_100%)] px-4 py-5 text-brand-teal sm:px-6 lg:px-10 lg:py-7"}>
-      {!embedded && <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 pb-6 sm:pb-8">
-        <div className="flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-[14px] bg-[radial-gradient(circle_at_50%_30%,#1A5F6A,#0D3B42)] font-heading text-sm font-extrabold tracking-[-0.05em] text-white shadow-[0_12px_26px_rgba(13,59,66,0.22)]">
-            HS
-          </div>
-          <div>
-            <div className="font-heading text-base font-bold leading-tight tracking-[0.02em]">Hi Sweetie Việt Nam</div>
-            <div className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#3A6B74]">Đăng ký Workshop</div>
-          </div>
-        </div>
-        <a href="tel:0973123230" aria-label="Gọi hotline 0973 123 230" className="hidden items-center gap-2 rounded-full border border-brand/25 bg-white/75 px-4 py-2 text-xs font-semibold text-brand-teal shadow-sm backdrop-blur sm:inline-flex">
-          <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_0_5px_rgba(0,183,204,0.12)]" />
-          Hotline: 0973 123 230
-        </a>
-      </div>}
-
-      <div className={embedded ? "w-full" : "mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(420px,0.72fr)] lg:items-start"}>
-        {!embedded && step === "form" && selectedWorkshop && (
-          <aside className="hidden overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_20%_18%,rgba(0,183,204,0.34),transparent_30%),radial-gradient(circle_at_center,#1A5F6A_0%,#0D3B42_76%)] p-10 text-white shadow-[0_28px_80px_rgba(13,59,66,0.24)] lg:block" aria-label="Thông tin workshop">
-            <div className="font-heading text-5xl font-bold leading-tight tracking-[-0.04em]">Đăng ký tham dự workshop</div>
-            <p className="mt-4 max-w-xl text-base leading-7 text-white/80">Xác nhận thông tin workshop trước khi gửi đăng ký.</p>
-            <div className="mt-10 rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur">
-              <h2 className="font-heading text-2xl font-bold">{selectedWorkshop.name}</h2>
-              <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-                {(selectedWorkshop.event_date || selectedWorkshop.event_time) && <div><dt className="text-xs font-bold uppercase tracking-wide text-cyan-soft">Thời gian</dt><dd className="mt-1 font-semibold">{formatEventDateTime(selectedWorkshop.event_date, selectedWorkshop.event_time, true)}</dd></div>}
-                {selectedWorkshop.location && <div><dt className="text-xs font-bold uppercase tracking-wide text-cyan-soft">Địa điểm</dt><dd className="mt-1 font-semibold">{selectedWorkshop.location}</dd></div>}
-              </dl>
+    <main data-theme={landingTheme ? "landing" : undefined} className={landingTheme ? "landing-registration bg-white font-sans text-navy" : embedded ? "bg-white font-sans text-navy" : "min-h-screen bg-white font-sans text-navy"}>
+      {!embedded && (
+        <header className="bg-brand-gold text-navy">
+          <div className="mx-auto w-full max-w-6xl px-5 pb-6 pt-5 sm:px-8 sm:pb-12 sm:pt-8">
+            <div className="flex items-center justify-between gap-4">
+              <img src="/brand/lermao-logo.png" alt="Logo LerMao" width={44} height={42} className="h-[42px] w-11 object-contain sm:h-[54px] sm:w-14" />
+              <a href="tel:0973123230" aria-label="Gọi hotline 0973 123 230" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-navy underline underline-offset-4 transition-[color] duration-[160ms] motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#0d1d28] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy">
+                Hotline: 0973 123 230
+              </a>
             </div>
-            {selectedZaloGroupUrl && (
-              <div className="mt-8 rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur" aria-label="Group Zalo Workshop">
-                <div className="text-xs font-bold uppercase tracking-wide text-cyan-soft">Group Zalo Workshop</div>
-                <p className="mt-2 text-sm leading-6 text-white/80">Tham gia group ngay để kết nối và nhận lịch trình, công thức, slide và media sự kiện.</p>
-                <div className="mt-5 flex items-center gap-5">
-                  <div className="grid shrink-0 place-items-center rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(13,59,66,0.2)]" aria-label="Mã QR tham gia Group Zalo">
-                    <QRCode value={selectedZaloGroupUrl} size={116} bgColor="#ffffff" fgColor="#0D3B42" level="M" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm leading-6 text-white/80">Quét mã QR hoặc nhấn nút để tham gia.</p>
-                    <a href={selectedZaloGroupUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-5 text-sm font-extrabold text-brand-teal shadow-[0_10px_24px_rgba(0,183,204,0.28)] transition hover:bg-brand-accent">
-                      Mở Group Zalo
-                    </a>
-                  </div>
-                </div>
-              </div>
-            )}
-            {form?.greeting && <p className="mt-8 whitespace-pre-line text-sm leading-7 text-white/80">{form.greeting}</p>}
-          </aside>
-        )}
-        <div className={embedded ? "relative w-full bg-white" : "relative w-full rounded-[28px] border border-line bg-white/95 p-6 shadow-[0_24px_70px_rgba(13,59,66,0.14)] backdrop-blur sm:p-8"}>
-          {!embedded && <div className="absolute inset-x-0 top-0 h-1.5 rounded-t-[28px] bg-[linear-gradient(90deg,#00B7CC,#2E8B8F,#C9A84C)]" />}
+            <h1 className="mt-3 max-w-4xl break-words text-[28px] font-extrabold leading-8 tracking-[-0.03em] sm:mt-6 sm:text-5xl sm:leading-[1.05]">
+              {headerTitle}
+            </h1>
+            {headerMeta && <p className="mt-3 text-sm font-semibold leading-5 sm:text-lg sm:leading-7">{headerMeta}</p>}
+          </div>
+        </header>
+      )}
 
+      <div className={embedded ? "w-full" : "mx-auto grid w-full max-w-6xl gap-10 px-5 py-6 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.72fr)] lg:items-start"}>
+        <div className={embedded ? "relative w-full bg-white" : "relative w-full max-w-[640px] lg:rounded-lg lg:border lg:border-line lg:p-8"}>
           {step === "loading" && (
-            <div className="space-y-6 py-6">
+            <div className={`space-y-5 py-6 ${embedded ? "px-5 sm:px-8" : ""}`} aria-busy="true">
               <div>
-                <div className="mb-3 h-3 w-32 rounded-full bg-brand/15" />
-                <div className="h-8 w-3/4 rounded-full bg-[#E8F4F5]" />
-                <div className="mt-3 h-4 w-full rounded-full bg-[#E8F4F5]" />
+                <div className="h-7 w-3/4 rounded-md bg-surface-muted" />
+                <div className="mt-3 h-4 w-full rounded-md bg-surface-muted" />
               </div>
               <div className="space-y-4">
                 {[0, 1, 2, 3].map((item) => (
-                  <div key={item} className="h-14 rounded-[14px] border border-line bg-[#F5FAFB]" />
+                  <div key={item} className="h-12 rounded-md border border-line bg-surface-muted" />
                 ))}
               </div>
-              <div className="text-sm font-medium text-[#5A8A92]">Đang kiểm tra link đăng ký…</div>
+              <div className="text-sm font-medium text-muted">Đang kiểm tra link đăng ký…</div>
             </div>
           )}
 
           {step === "form" && (
             <>
-              {!landingTheme && <div className={embedded ? "border-b border-line bg-[linear-gradient(180deg,#fff,#fbfdfe)] px-5 pb-4 pt-5 sm:px-6" : ""}>
-              <h1 className={`${embedded ? "text-center font-sans text-2xl" : "font-heading text-3xl tracking-[-0.035em] sm:text-[34px]"} font-bold leading-tight text-brand-teal`}>
-                {embedded ? "Đăng ký tham gia Workshop" : "Thông tin đăng ký"}
-              </h1>
-              <p className={`mt-2 text-sm leading-6 text-[#3A6B74] ${embedded ? "text-center" : ""}`}>
-                Vui lòng để lại thông tin chính xác để đội ngũ Hi Sweetie Việt Nam xác nhận suất tham dự.
-              </p>
-              </div>}
+              {!landingTheme && (embedded ? (
+                <div className="border-b border-line px-5 pb-4 pt-5 text-center sm:px-8">
+                  <h1 className="text-2xl font-extrabold leading-tight tracking-[-0.02em] text-navy">Đăng ký tham gia Workshop</h1>
+                  <p className="mt-2 text-sm leading-6 text-muted">
+                    Vui lòng để lại thông tin chính xác để đội ngũ Hi Sweetie Việt Nam xác nhận suất tham dự.
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <h2 className="text-2xl font-extrabold leading-tight tracking-[-0.02em] text-navy">Thông tin đăng ký</h2>
+                  <p className="mt-2 text-sm leading-6 text-muted">
+                    Vui lòng để lại thông tin chính xác để đội ngũ Hi Sweetie Việt Nam xác nhận suất tham dự.
+                  </p>
+                </div>
+              ))}
 
               {form?.greeting && (
-                <div className="mt-5 flex gap-3 rounded-2xl border border-line bg-[#E8F4F5]/80 p-4 text-sm leading-6 text-[#3A6B74]">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-brand text-xs font-extrabold text-white">i</span>
-                  <span className="whitespace-pre-line">{form.greeting}</span>
+                <div className={`mt-5 whitespace-pre-line rounded-md border border-line bg-surface-muted p-4 text-sm leading-6 text-navy ${embedded ? "mx-5 sm:mx-8" : ""}`}>
+                  {form.greeting}
                 </div>
               )}
 
               {errMsg && (
-                <div role="alert" className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+                <div role="alert" className={`mt-5 rounded-md border border-error/40 bg-error/10 p-4 text-sm font-semibold text-error ${embedded ? "mx-5 sm:mx-8" : ""}`}>
                   {errMsg}
                 </div>
               )}
 
-              {selectedWorkshop && !embedded && <div className="mb-5 rounded-xl border border-line bg-surface-muted px-4 py-3 text-sm text-text-secondary lg:hidden">
-                <div className="font-semibold text-brand-teal">{selectedWorkshop.name}</div>
-                <div className="mt-1 text-xs">{formatEventDateTime(selectedWorkshop.event_date, selectedWorkshop.event_time, true)}{selectedWorkshop.location ? ` · ${shortLocation(selectedWorkshop.location)}` : ""}</div>
-              </div>}
-
-              <form className={`${embedded ? "px-5 pb-6 pt-5 sm:px-6" : "mt-6"} space-y-4`} onSubmit={(event) => { event.preventDefault(); void submit(); }} noValidate>
-                <div>
+              <form className={`${embedded ? "px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-8" : "mt-6"} space-y-5`} onSubmit={(event) => { event.preventDefault(); void submit(); }} noValidate>
+                <div hidden={!(workshopOptions.length > 1 && !lockedWorkshopId) && !errWorkshop}>
                   {workshopOptions.length > 1 && !lockedWorkshopId ? <>
-                    <label htmlFor="registration-workshop" className="mb-2 block text-sm font-bold text-brand-teal">Workshop <span className="text-brand-accent">*</span></label>
+                    <label htmlFor="registration-workshop" className={LABEL_CLS}>Workshop <span className="text-crimson">*</span></label>
                     <select
                       id="registration-workshop" name="workshop" required ref={workshopRef}
                       value={workshopId}
                       onChange={(e) => setWorkshopId(e.target.value)}
                       aria-invalid={Boolean(errWorkshop)} aria-describedby={errWorkshop ? "registration-workshop-error" : undefined}
-                      className="min-h-[52px] w-full rounded-[14px] border-[1.5px] border-line bg-white px-4 py-3 text-[15px] font-medium text-brand-teal transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
+                      className={SELECT_CLS}
                     >
-                      <option value="" disabled>— Chọn workshop —</option>
-                      {workshopOptions.map((w) => <option key={w.id} value={w.id}>{w.name}{w.event_date || w.event_time ? " — " + formatEventDateTime(w.event_date, w.event_time) : ""}</option>)}
+                      <option value="" disabled>Chọn workshop</option>
+                      {workshopOptions.map((w) => <option key={w.id} value={w.id}>{w.name}{w.event_date || w.event_time ? " · " + formatEventDateTime(w.event_date, w.event_time) : ""}</option>)}
                     </select>
                   </> : <input type="hidden" id="registration-workshop" name="workshop" value={workshopId} ref={workshopRef as unknown as React.RefObject<HTMLInputElement>} />}
-                  {errWorkshop && <div id="registration-workshop-error" role="alert" className="mt-1.5 text-xs font-semibold text-red-600">{errWorkshop}</div>}
+                  {errWorkshop && <div id="registration-workshop-error" role="alert" className={ERROR_CLS}>{errWorkshop}</div>}
                 </div>
 
                 <div>
-                  <label htmlFor="registration-name" className="mb-2 block text-sm font-bold text-brand-teal">
-                    Họ và tên <span className="text-brand-accent">*</span>
+                  <label htmlFor="registration-name" className={LABEL_CLS}>
+                    Họ và tên <span className="text-crimson">*</span>
                   </label>
                   <input
                     id="registration-name" name="name" required autoComplete="name" ref={nameRef}
@@ -378,39 +354,42 @@ export default function RegisterPage({
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Nguyễn Văn A"
                     aria-invalid={Boolean(errName)} aria-describedby={errName ? "registration-name-error" : undefined}
-                    className="min-h-[52px] w-full rounded-[14px] border-[1.5px] border-line bg-white px-4 py-3 text-[15px] font-medium text-brand-teal transition placeholder:text-[#9ca3af] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
+                    className={FIELD_CLS}
                   />
-                  {errName && <div id="registration-name-error" role="alert" className="mt-1.5 text-xs font-semibold text-red-600">{errName}</div>}
+                  {errName && <div id="registration-name-error" role="alert" className={ERROR_CLS}>{errName}</div>}
                 </div>
 
-                <div className={`grid gap-3 ${embedded ? "grid-cols-[minmax(0,1.25fr)_minmax(132px,.75fr)]" : "sm:grid-cols-[1fr_0.72fr] sm:gap-4"}`}>
-                  <div>
-                    <label htmlFor="registration-phone" className="mb-2 block text-sm font-bold text-brand-teal">
-                      Số điện thoại <span className="text-brand-accent">*</span>
-                    </label>
-                    <input
-                      id="registration-phone" name="phone" type="tel" inputMode="tel" required autoComplete="tel" ref={phoneRef}
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="0909 123 456"
-                      aria-invalid={Boolean(errPhone)} aria-describedby={`registration-phone-hint${errPhone ? " registration-phone-error" : ""}`}
-                      className="min-h-[52px] w-full rounded-[14px] border-[1.5px] border-line bg-white px-4 py-3 font-mono text-[15px] font-medium text-brand-teal transition placeholder:text-[#9ca3af] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
-                    />
-                    <div id="registration-phone-hint" className="mt-1.5 text-xs leading-5 text-text-secondary">Dùng để xác nhận suất tham dự.</div>
-                    {errPhone && <div id="registration-phone-error" role="alert" className="mt-1.5 text-xs font-semibold text-red-600">{errPhone}</div>}
-                  </div>
+                <div>
+                  <label htmlFor="registration-phone" className={LABEL_CLS}>
+                    Số điện thoại <span className="text-crimson">*</span>
+                  </label>
+                  <input
+                    id="registration-phone" name="phone" type="tel" inputMode="tel" required autoComplete="tel" ref={phoneRef}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="0909 123 456"
+                    aria-invalid={Boolean(errPhone)} aria-describedby={`registration-phone-hint${errPhone ? " registration-phone-error" : ""}`}
+                    className={`${FIELD_CLS} tabular-nums`}
+                  />
+                  <div id="registration-phone-hint" className={HINT_CLS}>Dùng để xác nhận suất tham dự.</div>
+                  {errPhone && <div id="registration-phone-error" role="alert" className={ERROR_CLS}>{errPhone}</div>}
+                </div>
 
-                  <div>
-                    <label htmlFor="registration-party" className="mb-2 block text-sm font-bold text-brand-teal">
-                      Số khách <span className="text-brand-accent">*</span>
-                    </label>
-                    <div className={`grid min-h-[52px] overflow-hidden rounded-[14px] border-[1.5px] border-line bg-white transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10 ${embedded ? "grid-cols-[44px_minmax(0,1fr)_44px]" : "grid-cols-[52px_minmax(0,1fr)_52px]"}`}>
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <label htmlFor="registration-party" className="block text-sm font-semibold leading-5 text-ink">
+                        Số khách <span className="text-crimson">*</span>
+                      </label>
+                      <div id="registration-party-hint" className="mt-0.5 text-sm leading-5 text-muted">Số người tham dự.</div>
+                    </div>
+                    <div className="flex shrink-0 items-center overflow-hidden rounded-md border border-border-strong bg-white transition-[border-color,box-shadow] duration-[160ms] motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:border-brand-link focus-within:ring-2 focus-within:ring-brand-link">
                       <button
                         type="button"
                         aria-label="Giảm số khách"
                         disabled={partySize <= 1}
                         onClick={() => setPartySize((value) => Math.max(1, value - 1))}
-                        className="grid place-items-center text-2xl font-semibold text-brand-teal transition active:bg-brand/10 disabled:opacity-30"
+                        className={STEPPER_BTN_CLS}
                       >
                         −
                       </button>
@@ -419,34 +398,35 @@ export default function RegisterPage({
                         min={1}
                         value={partySize}
                         onChange={(e) => setPartySize(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                        className="min-w-0 border-x border-line bg-white px-2 py-3 text-center font-mono text-lg font-medium text-brand-teal focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        aria-describedby="registration-party-hint"
+                        className="h-12 w-11 min-w-0 border-0 bg-transparent px-0 text-center text-lg font-bold tabular-nums text-ink focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                       <button
                         type="button"
                         aria-label="Tăng số khách"
                         onClick={() => setPartySize((value) => value + 1)}
-                        className="grid place-items-center text-2xl font-semibold text-brand-teal transition active:bg-brand/10"
+                        className={STEPPER_BTN_CLS}
                       >
                         +
                       </button>
                     </div>
-                    <div className="mt-1.5 text-xs leading-5 text-text-secondary">Số người tham dự.</div>
-                    {errParty && <div className="mt-1.5 text-xs font-semibold text-red-600">{errParty}</div>}
                   </div>
+                  {errParty && <div className={ERROR_CLS}>{errParty}</div>}
                 </div>
 
                 <div>
-                  <label htmlFor="registration-business-model" className="mb-2 block text-sm font-bold text-brand-teal">
-                    Mô hình kinh doanh <span className="text-brand-accent">*</span>
+                  <label htmlFor="registration-business-model" className={LABEL_CLS}>
+                    Mô hình kinh doanh <span className="text-crimson">*</span>
                   </label>
                   <select
                     id="registration-business-model" name="businessModel" required ref={businessModelRef}
                     value={businessModel}
                     onChange={(e) => setBusinessModel(e.target.value)}
-                    className="min-h-[52px] w-full rounded-[14px] border-[1.5px] border-line bg-white px-4 py-3 text-[15px] font-medium text-brand-teal transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
+                    aria-invalid={Boolean(errBusinessModel)}
+                    className={SELECT_CLS}
                   >
                     <option value="" disabled>
-                      — Chọn mô hình phù hợp —
+                      Chọn mô hình phù hợp
                     </option>
                     {BUSINESS_MODEL_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -454,20 +434,21 @@ export default function RegisterPage({
                       </option>
                     ))}
                   </select>
-                  {errBusinessModel && <div className="mt-1.5 text-xs font-semibold text-red-600">{errBusinessModel}</div>}
+                  {errBusinessModel && <div className={ERROR_CLS}>{errBusinessModel}</div>}
                 </div>
 
                 <div>
-                  <label htmlFor="registration-source" className="mb-2 block text-sm font-bold text-brand-teal">
-                    Bạn biết workshop qua đâu? <span className="text-brand-accent">*</span>
+                  <label htmlFor="registration-source" className={LABEL_CLS}>
+                    Bạn biết workshop qua đâu? <span className="text-crimson">*</span>
                   </label>
                   <select
                     id="registration-source" name="source" required ref={sourceRef}
                     value={source}
                     onChange={(e) => setSource(e.target.value)}
-                    className="min-h-[52px] w-full rounded-[14px] border-[1.5px] border-line bg-white px-4 py-3 text-[15px] font-medium text-brand-teal transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
+                    aria-invalid={Boolean(errSource)}
+                    className={SELECT_CLS}
                   >
-                    <option value="" disabled>— Chọn nguồn thông tin —</option>
+                    <option value="" disabled>Chọn nguồn thông tin</option>
                     {GUEST_SOURCE_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
                   </select>
                   {source === "Khác" && (
@@ -476,21 +457,21 @@ export default function RegisterPage({
                       value={sourceDetail}
                       onChange={(e) => setSourceDetail(e.target.value)}
                       placeholder="Vui lòng ghi rõ"
-                      className="mt-3 min-h-[52px] w-full rounded-[14px] border-[1.5px] border-line bg-white px-4 py-3 text-[15px] font-medium text-brand-teal transition placeholder:text-[#9ca3af] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
+                      className={`mt-3 ${FIELD_CLS}`}
                     />
                   )}
-                  {errSource && <div className="mt-1.5 text-xs font-semibold text-red-600">{errSource}</div>}
+                  {errSource && <div className={ERROR_CLS}>{errSource}</div>}
                 </div>
 
                 <button
                   type="submit"
                   disabled={busy}
-                  className="mt-2 min-h-[56px] w-full rounded-2xl bg-brand px-5 py-4 text-[15px] font-extrabold tracking-[0.03em] text-brand-teal shadow-[0_16px_32px_rgba(0,183,204,0.23)] transition hover:bg-brand-accent disabled:cursor-not-allowed disabled:bg-[#7AA5A8] disabled:text-white disabled:shadow-none"
+                  className={`mt-1 ${PRIMARY_BTN_CLS}`}
                 >
                   {busy ? "Đang gửi đăng ký..." : landingTheme ? "Giữ chỗ tham gia" : embedded ? "Nhận vé Miễn phí ngay" : "Gửi đăng ký"}
                 </button>
 
-                <p className="text-center text-xs leading-5 text-[#5A8A92]">
+                <p className="text-center text-sm leading-5 text-muted">
                   Hi Sweetie Việt Nam chỉ sử dụng thông tin này để xác nhận workshop và hỗ trợ khách tham dự.
                 </p>
               </form>
@@ -499,37 +480,42 @@ export default function RegisterPage({
 
           {step === "success" && (
             selectedZaloGroupUrl ? (
-              <div className="px-2 py-6 text-center sm:px-4 sm:py-8">
-                <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-green-100">
-                  <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="#16A34A" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <div className={`py-8 text-center ${embedded ? "px-5 sm:px-8" : ""}`}>
+                <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-gold">
+                  <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="#162D3C" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M20 6 9 17l-5-5" />
                   </svg>
                 </div>
-                <h1 className="mt-4 text-2xl font-extrabold leading-tight text-[#16A34A]">Đăng ký thành công! 🎉</h1>
-                <p className="mt-2.5 text-[15px] font-semibold text-brand-teal">Vui lòng tham gia Group Zalo để nhận:</p>
-                <ul className="mx-auto mt-4 grid max-w-[300px] gap-2 text-left text-sm leading-6 text-[#3A6B74]">
-                  <li>📢 Thông báo &amp; lịch trình Workshop</li>
-                  <li>🥤 Bộ công thức sau chương trình</li>
-                  <li>📑 Slide &amp; tài liệu chia sẻ</li>
-                  <li>📸 Hình ảnh, video &amp; media sự kiện</li>
+                <h2 className="mt-5 text-[28px] font-extrabold leading-8 tracking-[-0.03em] text-navy">Đăng ký thành công!</h2>
+                <p className="mt-3 text-base font-semibold leading-6 text-navy">Vui lòng tham gia Group Zalo để nhận:</p>
+                <ul className="mx-auto mt-4 max-w-[340px] text-left">
+                  {ZALO_BENEFITS.map((item) => (
+                    <li key={item} className="flex gap-3 border-t border-line py-2.5 text-sm leading-6 text-navy last:border-b">
+                      <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 text-crimson" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                      </svg>
+                      <span>{item}</span>
+                    </li>
+                  ))}
                 </ul>
-                <div className="mx-auto mt-5 hidden w-fit rounded-2xl border border-line bg-white p-3 shadow-sm sm:grid" aria-label="Mã QR tham gia Group Zalo">
-                  <QRCode value={selectedZaloGroupUrl} size={150} bgColor="#ffffff" fgColor="#0D3B42" level="M" />
+                <div className="mx-auto mt-6 hidden w-fit rounded-lg border border-line bg-white p-3 sm:grid" aria-label="Mã QR tham gia Group Zalo">
+                  <QRCode value={selectedZaloGroupUrl} size={150} bgColor="#ffffff" fgColor="#162D3C" level="M" />
                 </div>
                 <a
                   href={selectedZaloGroupUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-[18px] flex min-h-[50px] w-full items-center justify-center rounded-full bg-brand px-5 text-[15px] font-extrabold text-brand-teal shadow-[0_10px_24px_rgba(0,183,233,.28)]"
+                  className={`mt-6 ${PRIMARY_BTN_CLS}`}
                 >
-                  Tham gia Group Zalo Ngay
+                  Tham gia Group Zalo ngay
                 </a>
-                <p className="mt-3 text-xs leading-5 text-[#5A8A92]">
+                <p className="mt-3 text-sm leading-5 text-muted">
                   Công thức, slide và media của chương trình sẽ được cập nhật trực tiếp trong Zalo Group.
                 </p>
               </div>
             ) : (
               <StateCard
+                padded={embedded}
                 tone={registrationStatus === "confirmed" ? "success" : "warning"}
                 label={registrationStatus === "confirmed" ? "Đã xác nhận" : "Chờ xác nhận"}
                 title={registrationStatus === "confirmed" ? "Đăng ký thành công" : "Đăng ký đã được tiếp nhận"}
@@ -554,6 +540,7 @@ export default function RegisterPage({
 
           {step === "closed" && (
             <StateCard
+              padded={embedded}
               tone="warning"
               label="Form đã đóng"
               title="Workshop hiện chưa nhận đăng ký"
@@ -564,6 +551,7 @@ export default function RegisterPage({
 
           {step === "error" && (
             <StateCard
+              padded={embedded}
               tone="error"
               label="Không thể tải form"
               title="Link đăng ký không khả dụng"
@@ -572,53 +560,107 @@ export default function RegisterPage({
             />
           )}
         </div>
+
+        {!embedded && step === "form" && selectedWorkshop && (
+          <aside className="hidden rounded-lg bg-surface-muted p-8 lg:block" aria-label="Thông tin workshop">
+            <h2 className="break-words text-2xl font-extrabold leading-tight tracking-[-0.02em] text-navy">{selectedWorkshop.name}</h2>
+            <dl className="mt-5 border-t border-line">
+              {(selectedWorkshop.event_date || selectedWorkshop.event_time) && (
+                <div className="border-b border-line py-3">
+                  <dt className="text-sm font-semibold text-muted">Thời gian</dt>
+                  <dd className="mt-0.5 text-base font-semibold text-navy">{formatEventDateTime(selectedWorkshop.event_date, selectedWorkshop.event_time, true)}</dd>
+                </div>
+              )}
+              {selectedWorkshop.location && (
+                <div className="border-b border-line py-3">
+                  <dt className="text-sm font-semibold text-muted">Địa điểm</dt>
+                  <dd className="mt-0.5 text-base font-semibold text-navy">{selectedWorkshop.location}</dd>
+                </div>
+              )}
+            </dl>
+            {selectedZaloGroupUrl && (
+              <div className="mt-8" aria-label="Group Zalo Workshop">
+                <h3 className="text-lg font-bold text-navy">Group Zalo Workshop</h3>
+                <p className="mt-2 text-sm leading-6 text-[#3D4B55]">Tham gia group ngay để kết nối và nhận lịch trình, công thức, slide và media sự kiện.</p>
+                <div className="mt-5 flex items-center gap-5">
+                  <div className="grid shrink-0 place-items-center rounded-lg border border-line bg-white p-3" aria-label="Mã QR tham gia Group Zalo">
+                    <QRCode value={selectedZaloGroupUrl} size={116} bgColor="#ffffff" fgColor="#162D3C" level="M" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm leading-6 text-[#3D4B55]">Quét mã QR hoặc nhấn nút để tham gia.</p>
+                    <a href={selectedZaloGroupUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-md border border-navy px-5 text-sm font-bold text-navy transition-[background-color,color] duration-[160ms] motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-navy hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-link focus-visible:ring-offset-2">
+                      Mở Group Zalo
+                    </a>
+                  </div>
+                </div>
+              </div>
+            )}
+          </aside>
+        )}
       </div>
     </main>
   );
 }
 
+const LABEL_CLS = "mb-2 block text-sm font-semibold leading-5 text-ink";
+const FIELD_BASE_CLS = "h-12 w-full min-w-0 rounded-md border border-border-strong bg-white text-base font-medium text-ink transition-[border-color,box-shadow] duration-[160ms] motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] focus:border-brand-link focus:outline-none focus:ring-2 focus:ring-brand-link aria-[invalid=true]:border-error";
+const FIELD_CLS = `${FIELD_BASE_CLS} px-4 placeholder:text-muted`;
+const SELECT_CLS = `${FIELD_BASE_CLS} px-3`;
+const HINT_CLS = "mt-1.5 text-sm leading-5 text-muted";
+const ERROR_CLS = "mt-1.5 text-sm font-semibold leading-5 text-error";
+const STEPPER_BTN_CLS = "grid h-12 w-12 place-items-center text-[22px] font-medium text-ink transition-[background-color] duration-[160ms] motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none disabled:cursor-not-allowed disabled:text-[#A7B1B8] disabled:hover:bg-transparent";
+const PRIMARY_BTN_CLS = "flex min-h-[56px] w-full items-center justify-center rounded-md bg-navy px-5 text-lg font-bold text-white transition-[background-color] duration-[160ms] motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#0d1d28] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-link focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-muted";
+const ZALO_BENEFITS = [
+  "Thông báo & lịch trình Workshop",
+  "Bộ công thức sau chương trình",
+  "Slide & tài liệu chia sẻ",
+  "Hình ảnh, video & media sự kiện",
+];
+
 function StateCard({
   tone,
   label,
   title,
-   description,
+  description,
   details,
+  padded = false,
 }: {
   tone: "success" | "warning" | "error";
   label: string;
   title: string;
   description: string | string[];
   details: Array<[string, string]>;
+  padded?: boolean;
 }) {
   const toneClass = {
-    success: "bg-[#2E8B8F]/10 text-[#2E8B8F] border-[#2E8B8F]/20",
-    warning: "bg-[#C9A84C]/15 text-[#8A6A1D] border-[#C9A84C]/25",
-    error: "bg-red-50 text-red-700 border-red-200",
+    success: "text-success",
+    warning: "text-warning",
+    error: "text-error",
   }[tone];
 
   return (
-    <div className="py-4 text-center sm:py-8">
-      <div className={`mx-auto mb-5 inline-flex rounded-full border px-3 py-1 text-xs font-extrabold uppercase tracking-[0.1em] ${toneClass}`}>
-        {label}
+    <div className={`py-6 text-center sm:py-8 ${padded ? "px-5 sm:px-8" : ""}`}>
+      <h2 className="text-[28px] font-extrabold leading-8 tracking-[-0.03em] text-navy">
+        {title}
+      </h2>
+      <p className={`mt-2 text-sm font-semibold leading-5 ${toneClass}`}>{label}</p>
+      <div className="mx-auto mt-4 max-w-md space-y-2 text-base leading-7 text-[#3D4B55]">
+        {(Array.isArray(description) ? description : [description]).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       </div>
-       <h1 className="font-heading text-3xl font-bold leading-tight tracking-[-0.035em] text-brand-teal">
-         {title}
-       </h1>
-       <div className="mx-auto mt-3 max-w-md space-y-2 text-sm leading-7 text-[#3A6B74]">
-         {(Array.isArray(description) ? description : [description]).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-       </div>
-      <div className="mt-6 grid gap-3 text-left">
+      <dl className="mt-6 border-t border-line text-left">
         {details.map(([name, value]) => (
-          <div key={name} className="rounded-2xl border border-line bg-[#F5FAFB] p-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#5A8A92]">{name}</div>
-             {name === "Hotline" ? (
-               <a href="tel:0973123230" className="mt-1 inline-block text-sm font-semibold text-brand-teal underline">{value}</a>
-             ) : (
-               <div className="mt-1 text-sm font-semibold text-brand-teal">{value}</div>
-             )}
+          <div key={name} className="border-b border-line py-3">
+            <dt className="text-sm font-semibold leading-5 text-muted">{name}</dt>
+            {name === "Hotline" ? (
+              <dd className="mt-0.5">
+                <a href="tel:0973123230" className="inline-flex min-h-[44px] items-center text-base font-semibold text-brand-link underline underline-offset-4 hover:text-navy">{value}</a>
+              </dd>
+            ) : (
+              <dd className="mt-0.5 text-base font-semibold text-navy">{value}</dd>
+            )}
           </div>
         ))}
-      </div>
+      </dl>
     </div>
   );
 }

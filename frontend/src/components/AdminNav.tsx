@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useIsMobile } from "@/hooks/useIsMobile";
 import { useOutsidePointerDown } from "@/hooks/useOutsidePointerDown";
 import { useAuth, type AuthUser } from "@/contexts/AuthContext";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -34,9 +33,37 @@ function UserAvatar({ user, size = "sm" }: { user: AuthUser | null; size?: "sm" 
   const initials = (words.length > 1 ? words[0][0] + words[words.length - 1][0] : name.slice(0, 2)).toLocaleUpperCase("vi");
   if (user?.avatar_url && !broken) {
     // eslint-disable-next-line @next/next/no-img-element -- ảnh đại diện từ Lark, không qua tối ưu ảnh của Next.
-    return <img src={user.avatar_url} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} className={`${dimension} shrink-0 rounded-full object-cover ring-1 ring-line`} />;
+    return <img src={user.avatar_url} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} className={`${dimension} shrink-0 rounded-full object-cover ring-1 ring-white/30`} />;
   }
-  return <span aria-hidden className={`${dimension} grid shrink-0 place-items-center rounded-full bg-brand/15 font-bold text-brand-teal`}>{initials}</span>;
+  return <span aria-hidden className={`${dimension} grid shrink-0 place-items-center rounded-full bg-brand-gold font-extrabold text-navy`}>{initials}</span>;
+}
+
+const ICONS: Record<string, JSX.Element> = {
+  "/admin": <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.6 5.4" /></>,
+  "/admin/workshop": <><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
+  "/admin/forms": <><path d="M6 3.5h9l3.5 3.5v13.5H6z" /><path d="M9 11h6M9 15h6" /></>,
+  "/admin/thong-ke": <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+  "/admin/khao-sat": <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
+  "/admin/san-pham": <><path d="M7 3.5h10l-1 17H8z" /><path d="M7.5 9h9" /></>,
+  "/admin/cai-dat": <><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></>,
+};
+
+function NavIcon({ href }: { href: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0">
+      {ICONS[href]}
+    </svg>
+  );
+}
+
+function Brand({ compact = false }: { compact?: boolean }) {
+  return (
+    <Link href="/admin" className="flex items-center gap-2.5 rounded-md text-white">
+      {/* eslint-disable-next-line @next/next/no-img-element -- logo tĩnh nhỏ */}
+      <img src="/brand/lermao-logo.png" alt="" width={40} height={38} className={compact ? "h-8 w-8 object-contain" : "h-10 w-10 object-contain"} />
+      <span className={`whitespace-nowrap font-extrabold tracking-tight ${compact ? "text-base" : "text-[17px]"}`}>LerMao Workshop</span>
+    </Link>
+  );
 }
 
 /** Tên + avatar người đăng nhập; bấm mở menu chứa thông tin tài khoản và nút đăng xuất. */
@@ -59,7 +86,7 @@ function UserMenu() {
   const name = userDisplayName(user);
 
   return (
-    <div ref={ref} className="relative ml-2">
+    <div ref={ref} className="relative">
       <button
         ref={buttonRef}
         type="button"
@@ -67,14 +94,17 @@ function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Tài khoản ${name}`}
-        className={`flex min-h-10 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 transition ${open ? "bg-surface-muted" : "hover:bg-surface-muted"}`}
+        className={`flex min-h-12 w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors ${open ? "bg-navy-2" : "hover:bg-navy-2"}`}
       >
         <UserAvatar user={user} />
-        <span className="max-w-[10rem] truncate text-sm font-semibold text-brand-teal">{name}</span>
-        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 text-muted transition-transform ${open ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-white">{name}</span>
+          <span className="block truncate text-xs text-[#b9c8d3]">{user?.role ? roleLabel(user.role) : userSubtitle(user)}</span>
+        </span>
+        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 shrink-0 text-[#b9c8d3] transition-transform ${open ? "" : "rotate-180"}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
-        <div role="menu" aria-label="Tài khoản" className="absolute right-0 top-full z-30 mt-2 w-72 overflow-hidden rounded-lg border border-line bg-surface shadow-lg">
+        <div role="menu" aria-label="Tài khoản" className="absolute bottom-full left-0 z-30 mb-2 w-72 overflow-hidden rounded-lg border border-line bg-surface text-ink shadow-lg">
           <div className="flex items-center gap-3 border-b border-line px-4 py-3">
             <UserAvatar user={user} size="md" />
             <div className="min-w-0">
@@ -87,7 +117,7 @@ function UserMenu() {
               type="button"
               role="menuitem"
               onClick={() => { setOpen(false); void logout(); }}
-              className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+              className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-left text-sm font-semibold text-error hover:bg-error/10"
             >
               <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17-5-5 5-5" /><path d="M5 12h12" /></svg>
               Đăng xuất
@@ -99,9 +129,12 @@ function UserMenu() {
   );
 }
 
+function isActive(pathname: string, href: string) {
+  return pathname === href || (href !== "/admin" && pathname.startsWith(href));
+}
+
 export default function AdminNav() {
   const pathname = usePathname();
-  const isMobile = useIsMobile();
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, can, canInAnyWorkshop, logout } = useAuth();
   const items = [
@@ -130,23 +163,44 @@ export default function AdminNav() {
 
   if (pathname === "/admin/login") return null;
 
-  const isMobileReady = isMobile === true;
-
   return (
-    <header className="sticky top-0 z-20 bg-surface border-b border-line">
-      <div className="h-14 w-full px-4 sm:px-6 flex items-center justify-between">
-        <Link href="/admin" className="block leading-none">
-          <div className="text-brand text-[10px] font-semibold tracking-widest leading-none">HI SWEETIE VIỆT NAM</div>
-          <div className="text-brand-teal font-bold text-sm leading-tight">Workshop Check-in</div>
-        </Link>
+    <>
+      {/* Desktop: sidebar navy cố định bên trái. */}
+      <aside className="sticky top-0 z-20 hidden h-[var(--admin-vh)] w-60 shrink-0 flex-col gap-8 bg-navy px-4 py-6 md:flex">
+        <div className="px-2"><Brand /></div>
+        <nav aria-label="Điều hướng quản trị" className="flex flex-col gap-1">
+          {items.map((it) => {
+            const active = isActive(pathname, it.href);
+            return (
+              <Link
+                key={it.href}
+                href={it.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors ${
+                  active ? "bg-brand font-bold text-ink" : "font-semibold text-[#e3ebf1] hover:bg-navy-2 hover:text-white"
+                }`}
+              >
+                <NavIcon href={it.href} />
+                {it.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-auto border-t border-navy-3 pt-3">
+          <UserMenu />
+        </div>
+      </aside>
 
-        {isMobileReady ? (
+      {/* Điện thoại: thanh trên cùng + drawer. */}
+      <header className="sticky top-0 z-20 bg-navy md:hidden">
+        <div className="flex h-14 items-center justify-between px-4">
+          <Brand compact />
           <button
             aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
             aria-expanded={menuOpen}
             aria-controls="admin-mobile-navigation"
             onClick={() => setMenuOpen((v) => !v)}
-            className="grid h-11 w-11 -mr-2 place-items-center text-brand-teal rounded-md active:bg-surface-muted"
+            className="-mr-2 grid h-11 w-11 place-items-center rounded-md text-white active:bg-navy-2"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               {menuOpen ? (
@@ -163,68 +217,50 @@ export default function AdminNav() {
               )}
             </svg>
           </button>
-        ) : (
-          <nav className="flex items-center gap-1">
-            {items.map((it) => {
-              const active = pathname === it.href || (it.href !== "/admin" && pathname.startsWith(it.href));
-              return (
-                <Link key={it.href} href={it.href}
-                  className={`px-4 py-1.5 rounded-sm text-sm font-medium transition ${
-                    active ? "bg-brand text-brand-teal" : "text-muted hover:text-brand-teal"
-                  }`}>
-                  {it.label}
-                </Link>
-              );
-            })}
-            <UserMenu />
-          </nav>
-        )}
-      </div>
+        </div>
 
-      {/* Mobile drawer — nav dọc. */}
-      {isMobileReady && menuOpen && (
-        <>
-          <div
-            className="fixed inset-0 top-14 z-10 bg-black/30"
-            onClick={() => setMenuOpen(false)}
-            aria-hidden
-          />
-          <nav id="admin-mobile-navigation" aria-label="Điều hướng quản trị" className="fixed inset-x-0 top-14 z-20 bg-surface border-b border-line shadow-md">
-            <div className="flex items-center gap-3 border-b border-line px-6 py-3">
-              <UserAvatar user={user} size="md" />
-              <div className="min-w-0">
-                <div className="truncate text-sm font-semibold text-ink">{userDisplayName(user)}</div>
-                <div className="truncate text-xs text-muted">{userSubtitle(user)}</div>
+        {menuOpen && (
+          <>
+            <div className="fixed inset-0 top-14 z-10 bg-black/40" onClick={() => setMenuOpen(false)} aria-hidden />
+            <nav id="admin-mobile-navigation" aria-label="Điều hướng quản trị" className="fixed inset-x-0 top-14 z-20 border-b border-navy-3 bg-navy text-white">
+              <div className="flex items-center gap-3 border-b border-navy-3 px-5 py-3">
+                <UserAvatar user={user} size="md" />
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold">{userDisplayName(user)}</div>
+                  <div className="truncate text-xs text-[#b9c8d3]">{userSubtitle(user)}</div>
+                </div>
               </div>
-            </div>
-            <ul className="px-3 py-2 flex flex-col">
-              {items.map((it) => {
-                const active = pathname === it.href || (it.href !== "/admin" && pathname.startsWith(it.href));
-                return (
-                  <li key={it.href}>
-                    <Link
-                      href={it.href}
-                      className={`block px-3 rounded-md text-sm font-medium min-h-[44px] flex items-center ${
-                        active ? "bg-brand text-brand-teal" : "text-brand-teal active:bg-surface-muted"
-                      }`}
-                    >
-                      {it.label}
-                    </Link>
-                  </li>
-                );
-              })}
-              <li className="border-t border-line mt-1 pt-1">
-                <button
-                   onClick={() => void logout()}
-                  className="w-full text-left px-3 rounded-md text-sm font-medium text-red-600 min-h-[44px] flex items-center"
-                >
-                  Đăng xuất
-                </button>
-              </li>
-            </ul>
-          </nav>
-        </>
-      )}
-    </header>
+              <ul className="flex flex-col gap-1 px-3 py-2">
+                {items.map((it) => {
+                  const active = isActive(pathname, it.href);
+                  return (
+                    <li key={it.href}>
+                      <Link
+                        href={it.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex min-h-[44px] items-center gap-3 rounded-md px-3 text-sm ${
+                          active ? "bg-brand font-bold text-ink" : "font-semibold text-[#e3ebf1] active:bg-navy-2"
+                        }`}
+                      >
+                        <NavIcon href={it.href} />
+                        {it.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+                <li className="mt-1 border-t border-navy-3 pt-1">
+                  <button
+                    onClick={() => void logout()}
+                    className="flex min-h-[44px] w-full items-center rounded-md px-3 text-left text-sm font-semibold text-[#ffb3c0]"
+                  >
+                    Đăng xuất
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </>
+        )}
+      </header>
+    </>
   );
 }

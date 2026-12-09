@@ -57,7 +57,7 @@ const PERMISSION_LABELS: Record<string, string> = {
 
 function RoleIcon({ selected }: { selected: boolean }) {
   return (
-    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${selected ? "bg-brand text-brand-teal" : "bg-surface-muted text-brand-accent"}`}>
+    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${selected ? "bg-brand text-brand-teal" : "bg-surface-muted text-brand-link"}`}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
         <circle cx="12" cy="8" r="3.5" /><path d="M5.5 19c.6-3.5 2.8-5.5 6.5-5.5s5.9 2 6.5 5.5" />
       </svg>
@@ -243,7 +243,7 @@ function RolePermissionsPanel({ onDirtyChange }: { onDirtyChange: (dirty: boolea
                   <RoleIcon selected={selected} />
                   <span className="min-w-0">
                     <span className={`block truncate text-sm font-semibold ${selected ? "text-ink" : "text-text-secondary"}`}>{role.label}</span>
-                    <span className="mt-0.5 block line-clamp-2 text-[11px] leading-4 text-muted">{role.description || "Vai trò tùy chỉnh"}</span>
+                    <span className="mt-0.5 block line-clamp-2 text-xs leading-4 text-muted">{role.description || "Vai trò tùy chỉnh"}</span>
                   </span>
                 </button>
               );
@@ -253,11 +253,11 @@ function RolePermissionsPanel({ onDirtyChange }: { onDirtyChange: (dirty: boolea
 
         <section className="min-w-0 lg:min-h-0 lg:overflow-y-auto">
           {/* Thanh tiêu đề dính: nút Lưu và số thay đổi chưa lưu luôn hiện khi cuộn. */}
-          <div className="sticky top-14 z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-white/95 px-4 py-3 backdrop-blur sm:px-5 sm:py-4 lg:top-0">
+          <div className="sticky top-14 z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-white/95 px-4 py-3 backdrop-blur sm:px-5 sm:py-4 md:top-0">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2 className="font-heading text-xl font-bold text-ink">{currentRole?.label || selectedRole}</h2>
-                {disabled && <span className="rounded-full bg-surface-muted px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Mặc định</span>}
+                {disabled && <span className="rounded-full bg-surface-muted px-2 py-1 text-xs font-semibold uppercase tracking-wide text-muted">Mặc định</span>}
               </div>
               <p className="mt-1 hidden text-sm text-muted sm:block">{currentRole?.description || "Thiết lập quyền truy cập cho vai trò này."}</p>
             </div>
@@ -297,7 +297,7 @@ function RolePermissionsPanel({ onDirtyChange }: { onDirtyChange: (dirty: boolea
                       <div className="min-w-0">
                         <h3 className="text-sm font-bold text-ink">
                           {group.label}
-                          <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${onCount ? "bg-brand/15 text-brand-teal" : "bg-white text-muted"}`}>{onCount}/{group.permissions.length}</span>
+                          <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${onCount ? "bg-brand/15 text-brand-teal" : "bg-white text-muted"}`}>{onCount}/{group.permissions.length}</span>
                         </h3>
                         <p className="mt-0.5 text-xs text-muted">{group.description}</p>
                       </div>
@@ -320,7 +320,7 @@ function RolePermissionsPanel({ onDirtyChange }: { onDirtyChange: (dirty: boolea
                             </span>
                             <span className="min-w-0">
                               <span className="block text-sm font-medium text-text-primary">{PERMISSION_LABELS[permission] || ACTION_LABELS[action] || action}</span>
-                              <span className="block truncate font-mono text-[10px] text-muted">{permission}</span>
+                              <span className="block truncate font-mono text-xs text-muted">{permission}</span>
                             </span>
                           </label>
                         );

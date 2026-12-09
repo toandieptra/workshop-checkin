@@ -111,7 +111,7 @@ export default function ZbsBulkHistory({ refreshKey, canManage }: { refreshKey: 
                       {!detail ? <div className="h-16 animate-pulse rounded bg-surface-muted" /> : (
                         <div>
                           {canManage && failed > 0 && (
-                            <button type="button" disabled={retrying || !batch.counts.failed} onClick={() => void retryFailed(batch.bulk_id)} className="mb-3 min-h-10 rounded-md border border-brand px-4 text-sm font-semibold text-brand hover:bg-brand/5 disabled:opacity-40">
+                            <button type="button" disabled={retrying || !batch.counts.failed} onClick={() => void retryFailed(batch.bulk_id)} className="mb-3 min-h-10 rounded-md border border-brand px-4 text-sm font-semibold text-brand-link hover:bg-brand/5 disabled:opacity-40">
                               {retrying ? "Đang xếp hàng lại..." : `Gửi lại ${batch.counts.failed} tin lỗi`}
                             </button>
                           )}

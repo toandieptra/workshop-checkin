@@ -42,7 +42,7 @@ export default function ColumnVisibilityMenu<Key extends string>({
           {column.label}
         </label>)}
         <button type="button" onClick={() => onChange(Object.fromEntries(columns.map(({ key }) => [key, true])) as Record<Key, boolean>)}
-          className="mt-1 w-full border-t border-line px-2 pt-2 text-left text-xs font-medium text-brand hover:underline">Hiển thị tất cả</button>
+          className="mt-1 w-full border-t border-line px-2 pt-2 text-left text-xs font-medium text-brand-link hover:underline">Hiển thị tất cả</button>
       </div>}
     </div>
   );

@@ -99,7 +99,7 @@ export default function TemplateRowActions({
         type="button"
         onClick={onEdit}
         disabled={busy}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-brand px-3 text-xs font-semibold text-brand transition hover:bg-brand/5 disabled:opacity-40"
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-brand px-3 text-xs font-semibold text-brand-link transition hover:bg-brand/5 disabled:opacity-40"
       >
         <PencilSquareIcon className="h-4 w-4" aria-hidden />
         {canEdit ? "Sửa" : "Xem"}

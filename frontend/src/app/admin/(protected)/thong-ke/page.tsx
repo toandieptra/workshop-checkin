@@ -208,10 +208,10 @@ export default function ThongKePage() {
   if (!canInAnyWorkshop(PERMISSIONS.reportsView)) return <div className="p-8 text-center text-muted">Bạn không có quyền xem thống kê.</div>;
 
   return (
-    <div className="p-4 sm:p-6 md:h-[calc(var(--admin-vh)_-_3.5rem)] md:overflow-hidden md:pb-px">
+    <div className="p-4 sm:p-6 md:h-[calc(var(--admin-vh)_-_var(--admin-top))] md:overflow-hidden md:pb-px">
       <div className="w-full md:flex md:h-full md:min-h-0 md:flex-col">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4 md:shrink-0">
-          <h1 className="text-2xl font-bold text-brand-teal">Thống kê khách mời</h1>
+          <h1 className="text-[32px] font-extrabold leading-10 tracking-tight text-navy">Thống kê khách mời</h1>
           <button onClick={exportXlsx} disabled={!filtered.length || exporting || !canExport}
             className="bg-brand-teal text-white px-3 py-2 rounded-sm text-sm disabled:opacity-40">
             {exporting ? "Đang xuất..." : `Xuất Excel (${filtered.length})`}
@@ -471,7 +471,7 @@ function KpiCard({ label, value, sub }: { label: string; value: number; sub?: st
       <div className="text-muted text-xs">{label}</div>
       <div className="flex items-baseline gap-2 mt-1">
         <div className="text-2xl font-bold text-brand-teal">{value}</div>
-        {sub && <div className="text-sm text-brand">{sub}</div>}
+        {sub && <div className="text-sm text-brand-link">{sub}</div>}
       </div>
     </div>
   );

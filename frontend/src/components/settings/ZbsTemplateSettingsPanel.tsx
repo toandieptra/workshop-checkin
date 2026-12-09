@@ -174,7 +174,7 @@ function DetailModal({ detail, loading, onClose }: {
                 {!detail.detail.listButtons?.length && <div className="rounded-md border border-line px-3 py-4 text-center text-muted">Mẫu tin không có nút thao tác.</div>}
               </div>
             </section>
-            {detail.preview_url && <a href={detail.preview_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-md border border-brand px-4 font-semibold text-brand hover:bg-brand/5">Mở bản xem trước</a>}
+            {detail.preview_url && <a href={detail.preview_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-md border border-brand px-4 font-semibold text-brand-link hover:bg-brand/5">Mở bản xem trước</a>}
           </div>
         ) : <div className="p-8 text-center text-error">Không tải được chi tiết template.</div>}
       </div>
@@ -319,7 +319,7 @@ export default function ZbsTemplateSettingsPanel() {
           <p className="mt-1 text-sm text-muted">Cấu hình gửi tự động và lưu bản sao danh sách mẫu tin từ Zalo.</p>
         </div>
         {canManage && <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setBulkOpen(true)} disabled={!enabledTemplates.length} className="min-h-10 rounded-md border border-brand px-4 text-sm font-semibold text-brand hover:bg-brand/5 disabled:opacity-50">Gửi hàng loạt</button>
+          <button type="button" onClick={() => setBulkOpen(true)} disabled={!enabledTemplates.length} className="min-h-10 rounded-md border border-brand px-4 text-sm font-semibold text-brand-link hover:bg-brand/5 disabled:opacity-50">Gửi hàng loạt</button>
           <button type="button" onClick={() => void synchronize()} disabled={syncing} className="min-h-10 rounded-md bg-brand px-4 text-sm font-semibold text-brand-teal disabled:opacity-50">{syncing ? "Đang đồng bộ..." : "Đồng bộ từ Zalo"}</button>
         </div>}
       </div>

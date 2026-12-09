@@ -105,7 +105,7 @@ export default function SurveyConfigTab({ workshopId, env, canManage, onSaved, o
           {s && canManage && (
             <>
               <input ref={heroRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => void uploadHero(e.target.files?.[0])} />
-              <button type="button" disabled={busy} onClick={() => heroRef.current?.click()} className="min-h-10 rounded-md border border-brand px-3 font-semibold text-brand-accent">Đổi ảnh bìa</button>
+              <button type="button" disabled={busy} onClick={() => heroRef.current?.click()} className="min-h-10 rounded-md border border-brand px-3 font-semibold text-brand-link">Đổi ảnh bìa</button>
             </>
           )}
         </section>

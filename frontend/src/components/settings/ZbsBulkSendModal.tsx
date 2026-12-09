@@ -267,7 +267,7 @@ export default function ZbsBulkSendModal({
               const done = step > item.n;
               return (
                 <li key={item.n} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${active ? "bg-brand/15 text-brand-teal" : done ? "bg-green-50 text-green-700" : "bg-surface-muted text-muted"}`}>
-                  <span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] ${active || done ? "bg-brand text-brand-teal" : "bg-white text-muted"}`}>
+                  <span className={`grid h-5 w-5 place-items-center rounded-full text-xs ${active || done ? "bg-brand text-brand-teal" : "bg-white text-muted"}`}>
                     {done ? <CheckCircleIcon className="h-3.5 w-3.5" aria-hidden /> : item.n}
                   </span>
                   {item.label}
@@ -359,7 +359,7 @@ export default function ZbsBulkSendModal({
                           <div key={param.name} className="grid gap-2 px-3 py-2 sm:grid-cols-[200px_1fr_1fr] sm:items-center">
                             <div>
                               <div className="font-mono text-xs text-brand-teal">{param.name}</div>
-                              <div className="text-[11px] text-muted">{param.type} · tối đa {param.maxLength} ký tự{param.require ? " · bắt buộc" : ""}</div>
+                              <div className="text-xs text-muted">{param.type} · tối đa {param.maxLength} ký tự{param.require ? " · bắt buộc" : ""}</div>
                             </div>
                             <select
                               aria-label={`Nguồn dữ liệu cho ${param.name}`}
@@ -451,7 +451,7 @@ export default function ZbsBulkSendModal({
                               {status ? (
                                 <span className="inline-flex items-center gap-1.5">
                                   <StatusBadge status={status.status} />
-                                  {status.sent_via && <span className="text-[11px] text-muted">qua {status.sent_via === "uid" ? "UID" : "SĐT"}</span>}
+                                  {status.sent_via && <span className="text-xs text-muted">qua {status.sent_via === "uid" ? "UID" : "SĐT"}</span>}
                                 </span>
                               ) : <span className="text-xs text-muted">Chưa gửi</span>}
                             </td>
@@ -524,7 +524,7 @@ export default function ZbsBulkSendModal({
           )}
           {!result && preflight && (
             <>
-              <button type="button" disabled={submitting} onClick={resetPreflight} className="min-h-10 rounded-md border border-brand px-4 text-sm font-semibold text-brand transition hover:bg-brand/5">Chọn lại</button>
+              <button type="button" disabled={submitting} onClick={resetPreflight} className="min-h-10 rounded-md border border-brand px-4 text-sm font-semibold text-brand-link transition hover:bg-brand/5">Chọn lại</button>
               <button type="button" disabled={!preflight.can_send || submitting} onClick={() => void send()} className="min-h-10 rounded-md bg-brand px-5 text-sm font-semibold text-brand-teal transition hover:bg-brand-accent disabled:opacity-40">
                 {submitting ? "Đang gửi..." : `Gửi ${preflight.eligible_count} tin ZBS`}
               </button>

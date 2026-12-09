@@ -86,7 +86,7 @@ export default function SmaxBlocksPanel() {
             <div className="truncate font-medium text-ink">{b.name}</div>
             <div className="text-xs text-muted">{b.folder || "Không có thư mục"} · cập nhật {fmt(b.updated_at)}</div>
           </div>
-          <span className="shrink-0 text-xs font-semibold text-brand-accent">{canWrite ? "Xem / sửa" : "Xem"}</span>
+          <span className="shrink-0 text-xs font-semibold text-brand-link">{canWrite ? "Xem / sửa" : "Xem"}</span>
         </button>)}
       </div>
     </section>

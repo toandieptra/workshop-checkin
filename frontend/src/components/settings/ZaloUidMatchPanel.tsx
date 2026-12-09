@@ -90,7 +90,7 @@ export default function ZaloUidMatchPanel() {
             <input value={phones[u.user_id] || ""} onChange={(e) => setPhones((p) => ({ ...p, [u.user_id]: e.target.value }))}
               placeholder="Ghép tay theo SĐT khách" inputMode="tel" className="min-h-9 w-56 rounded-md border border-line px-3 text-sm" />
             <button type="button" disabled={!phones[u.user_id]} onClick={() => act(`/api/zalo-uid/oa-users/${encodeURIComponent(u.user_id)}/link`, { phone: phones[u.user_id] })}
-              className="min-h-9 rounded-md border border-brand px-3 text-xs font-semibold text-brand disabled:opacity-40">Ghép</button>
+              className="min-h-9 rounded-md border border-brand px-3 text-xs font-semibold text-brand-link disabled:opacity-40">Ghép</button>
           </div>}
         </div>)}
       </div>

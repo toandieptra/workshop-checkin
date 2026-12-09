@@ -2,25 +2,30 @@ import Link from "next/link";
 
 export default function Home() {
   const links = [
-    { href: "/welcome", title: "Welcome", desc: "Màn hình chào mừng (Android fullscreen)" },
-    { href: "/admin", title: "Admin", desc: "Quản lý workshop, khách, ảnh khuôn mặt" },
-    { href: "/admin/thong-ke", title: "Thống kê", desc: "Tổng hợp dữ liệu khách, lọc theo workshop & trạng thái" },
+    { href: "/admin", title: "Quản trị", desc: "Khách mời, workshop, form đăng ký, khảo sát và quà tặng" },
+    { href: "/welcome", title: "Màn hình chào", desc: "Mở trên TV tại sự kiện để khách quét mã tự check-in" },
+    { href: "/admin/thong-ke", title: "Thống kê", desc: "Tổng hợp khách theo workshop, nguồn và mô hình kinh doanh" },
   ];
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-8 bg-surface-muted">
-      <div className="text-center mb-10">
-        <div className="text-brand text-sm font-semibold tracking-widest mb-2">HI SWEETIE VIỆT NAM</div>
-        <h1 className="text-3xl font-bold text-brand-teal">Workshop Chuyển — Face Check-in</h1>
+    <main className="flex min-h-[var(--admin-vh)] flex-col items-center justify-center gap-10 bg-brand-gold px-5 py-12 text-navy">
+      <div className="flex flex-col items-center gap-4 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element -- logo tĩnh */}
+        <img src="/brand/lermao-logo.png" alt="Logo LerMao" className="h-24 w-24 object-contain" />
+        <h1 className="text-[clamp(2.25rem,6vw,3.5rem)] font-extrabold leading-none tracking-tight">LerMao Workshop</h1>
+        <p className="max-w-md text-lg font-medium">Quản lý đăng ký, check-in và quà tặng cho các buổi workshop của Hi Sweetie Việt Nam.</p>
       </div>
-      <div className="grid gap-4 w-full max-w-md">
+      <nav aria-label="Lối vào" className="flex w-full max-w-md flex-col overflow-hidden rounded-lg bg-white">
         {links.map((l) => (
-          <Link key={l.href} href={l.href}
-            className="block bg-surface rounded-md border border-line p-5 hover:border-brand transition">
-            <div className="text-lg font-semibold text-brand-teal">{l.title}</div>
-            <div className="text-sm text-muted mt-1">{l.desc}</div>
+          <Link
+            key={l.href}
+            href={l.href}
+            className="flex min-h-[72px] flex-col justify-center gap-1 border-b border-line px-5 py-4 transition-colors last:border-b-0 hover:bg-cyan-50"
+          >
+            <span className="text-lg font-bold text-navy">{l.title}</span>
+            <span className="text-sm text-muted">{l.desc}</span>
           </Link>
         ))}
-      </div>
+      </nav>
     </main>
   );
 }

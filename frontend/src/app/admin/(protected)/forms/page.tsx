@@ -78,7 +78,7 @@ function FormQr({ token, compact = false }: { token: string; compact?: boolean }
       <div ref={wrapRef} className={compact ? "fixed -left-[9999px] top-0" : "bg-white p-2 rounded-lg border border-line"} style={compact ? undefined : { width: 136, height: 136 }} aria-hidden={compact}>
         <QRCode value={url} size={120} level="M" style={{ height: "auto", maxWidth: "100%", width: "100%" }} />
       </div>
-      {compact ? <button type="button" onClick={() => setOpen(true)} className="min-h-10 rounded-md border border-line px-3 text-xs font-semibold text-brand-teal">Xem QR</button> : <button onClick={downloadQr} className="text-xs text-brand underline min-h-10">Tải QR</button>}
+      {compact ? <button type="button" onClick={() => setOpen(true)} className="min-h-10 rounded-md border border-line px-3 text-xs font-semibold text-brand-teal">Xem QR</button> : <button onClick={downloadQr} className="text-xs text-brand-link underline min-h-10">Tải QR</button>}
       {open && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="QR form đăng ký" onClick={() => setOpen(false)}>
         <div className="w-full max-w-sm rounded-lg bg-surface p-5 text-center" onClick={(event) => event.stopPropagation()}>
           <div className="mx-auto w-fit rounded-lg border border-line bg-white p-3"><QRCode value={url} size={240} level="M" /></div>
@@ -208,11 +208,11 @@ export default function AdminFormsPage() {
   if (!canInAnyWorkshop(PERMISSIONS.formsView)) return <div className="p-8 text-center text-muted">Bạn không có quyền xem form đăng ký.</div>;
 
   return (
-    <div className="px-3 py-3 pb-20 sm:p-6 md:h-[calc(var(--admin-vh)_-_3.5rem)] md:pb-px">
+    <div className="px-3 py-3 pb-20 sm:p-6 md:h-[calc(var(--admin-vh)_-_var(--admin-top))] md:pb-px">
       <div className="w-full md:flex md:h-full md:min-h-0 md:flex-col">
         <div className="flex flex-col gap-3 mb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4 md:shrink-0">
           <div>
-            <h1 className="text-2xl font-bold text-brand-teal">Form đăng ký</h1>
+            <h1 className="text-[32px] font-extrabold leading-10 tracking-tight text-navy">Form đăng ký</h1>
             <p className="text-sm text-muted mt-1">
               Quản lý link/QR form đăng ký workshop, bật/tắt form và theo dõi số lượt submit.
             </p>
@@ -238,15 +238,15 @@ export default function AdminFormsPage() {
 
         <div className="grid grid-cols-3 gap-1.5 mb-4 sm:gap-4 md:shrink-0">
           <div className="flex min-h-[72px] flex-col justify-center rounded-md border border-line bg-surface-muted px-2 py-2 text-center sm:block sm:bg-surface sm:p-4 sm:text-left">
-            <div className="text-[10px] leading-tight text-muted sm:text-sm">Tổng form</div>
+            <div className="text-xs leading-tight text-muted sm:text-sm">Tổng form</div>
             <div className="mt-0.5 font-heading text-lg font-bold text-brand-teal sm:mt-1 sm:text-2xl">{forms.length}</div>
           </div>
           <div className="flex min-h-[72px] flex-col justify-center rounded-md border border-success-border bg-success-soft px-2 py-2 text-center sm:block sm:p-4 sm:text-left">
-            <div className="text-[10px] leading-tight text-success sm:text-sm">Form đang bật</div>
+            <div className="text-xs leading-tight text-success sm:text-sm">Form đang bật</div>
             <div className="mt-0.5 font-heading text-lg font-bold text-success sm:mt-1 sm:text-2xl">{activeCount}</div>
           </div>
           <div className="flex min-h-[72px] flex-col justify-center rounded-md border border-line bg-surface-muted px-2 py-2 text-center sm:block sm:bg-surface sm:p-4 sm:text-left">
-            <div className="text-[10px] leading-tight text-muted sm:text-sm">Tổng lượt submit</div>
+            <div className="text-xs leading-tight text-muted sm:text-sm">Tổng lượt submit</div>
             <div className="mt-0.5 font-heading text-lg font-bold text-ink sm:mt-1 sm:text-2xl">{submissionCount}</div>
           </div>
         </div>
@@ -275,7 +275,7 @@ export default function AdminFormsPage() {
                       </h3>
                       {workshopNames.length > 0 && <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted">{workshopNames.join(" · ")}</p>}
                     </div>
-                    <span className={`shrink-0 rounded px-2 py-1 text-[10px] font-semibold ${f.is_active ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-600"}`}>{f.is_active ? "Đang bật" : "Đã tắt"}</span>
+                    <span className={`shrink-0 rounded px-2 py-1 text-xs font-semibold ${f.is_active ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-600"}`}>{f.is_active ? "Đang bật" : "Đã tắt"}</span>
                   </div>
 
                   <div className="mt-3 grid grid-cols-2 gap-3 rounded-md bg-surface-muted p-2.5 text-xs">
@@ -283,7 +283,7 @@ export default function AdminFormsPage() {
                     <div><span className="text-muted">Ngày tạo</span><strong className="mt-0.5 block font-medium text-brand-teal">{formatDateTime(f.created_at)}</strong></div>
                   </div>
 
-                  <p className="mt-3 truncate rounded-md bg-surface-muted px-2.5 py-2 font-mono text-[11px] text-muted" title={url}>{url}</p>
+                  <p className="mt-3 truncate rounded-md bg-surface-muted px-2.5 py-2 font-mono text-xs text-muted" title={url}>{url}</p>
                   <div className="mt-2 grid grid-cols-3 gap-2">
                     <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-2 text-xs font-bold text-brand-teal">Mở form</a>
                     <button onClick={() => copyLink(f.token)} className="min-h-11 rounded-md border border-line px-2 text-xs font-semibold text-brand-teal">{copiedToken === f.token ? "Đã copy" : "Sao chép"}</button>
@@ -338,7 +338,7 @@ export default function AdminFormsPage() {
                       {visibleColumns.link && <td className="px-3 py-3 align-top">
                         <div className="font-mono text-xs text-muted break-all">{url}</div>
                         <div className="flex gap-3 mt-2">
-                          <button onClick={() => copyLink(f.token)} className="text-brand underline min-h-[28px]">
+                          <button onClick={() => copyLink(f.token)} className="text-brand-link underline min-h-[28px]">
                             {copiedToken === f.token ? "Đã sao chép" : "Sao chép"}
                           </button>
                           <a href={url} target="_blank" rel="noopener noreferrer" className="text-brand-teal underline min-h-[28px]">
@@ -365,21 +365,21 @@ export default function AdminFormsPage() {
                           <button
                             onClick={() => openEditModal(f)}
                             disabled={busyId === f.id}
-                            className="text-brand-teal underline min-h-[32px] disabled:opacity-50"
+                            className="min-h-[32px] min-w-[36px] px-1 text-brand-teal underline disabled:opacity-50"
                           >
                             Sửa
                           </button>
                           <button
                             onClick={() => toggleActive(f)}
                             disabled={busyId === f.id}
-                            className="text-brand underline min-h-[32px] disabled:opacity-50"
+                            className="min-h-[32px] min-w-[36px] px-1 text-brand-link underline disabled:opacity-50"
                           >
                             {f.is_active ? "Tắt" : "Bật"}
                           </button>
                           <button
                             onClick={() => remove(f)}
                             disabled={busyId === f.id}
-                            className="text-red-600 underline min-h-[32px] disabled:opacity-50"
+                            className="min-h-[32px] min-w-[36px] px-1 text-error underline disabled:opacity-50"
                           >
                             Xóa
                           </button>

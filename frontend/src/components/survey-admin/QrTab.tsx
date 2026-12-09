@@ -66,7 +66,7 @@ export default function QrTab({ survey }: { survey: SurveyAdmin }) {
           <h3 className="mb-1 font-semibold">Link khảo sát công khai</h3>
           <div className="flex gap-2">
             <code className="flex min-h-11 flex-1 items-center break-all rounded-md bg-surface-muted px-3">{url}</code>
-            <button type="button" onClick={copy} className="min-h-11 rounded-md border border-brand px-3 font-semibold text-brand-accent">{copied ? "Đã sao chép" : "Sao chép"}</button>
+            <button type="button" onClick={copy} className="min-h-11 rounded-md border border-brand px-3 font-semibold text-brand-link">{copied ? "Đã sao chép" : "Sao chép"}</button>
           </div>
           {copied && <span role="status" className="mt-1 block text-xs text-success">Đã sao chép link</span>}
         </div>

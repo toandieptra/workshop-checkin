@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, Bubble, Check, CheckCircle, Chevron, Close, Cup, Gallery as GalleryIcon, Heart, NoImage, Person, Search, SearchMinus, Star,
+  Alert, Bubble, Check, Chevron, Close, Gallery as GalleryIcon, Heart, NoImage, Person, Search, SearchMinus, Star,
 } from "./icons";
 import { MASCOT } from "./Screens";
 import { unaccent, type Draft, type PublicSurvey, type SurveyGroup, type SurveyItem } from "@/lib/survey-public";
@@ -190,72 +190,90 @@ export default function SurveyShell(props: Props) {
   const sum = (t: string) => { const v = t.trim(); return v ? (v.length > 80 ? v.slice(0, 80) + "…" : v) : "Bỏ trống"; };
   const noteKeys = Object.keys(draft.notes).filter((k) => itemsByKey.has(k));
 
-  // ---------- Card ----------
+  // ---------- Hàng sản phẩm ----------
   const renderCard = (p: SurveyItem) => {
     const on = favSet.has(p.key);
     const g = groupsByKey.get(p.group);
     const img = p.images[0];
     const note = noteSummary(draft.notes[p.key]);
     return (
-      <div key={p.key} className="lm-pcard" data-on={on}>
-        <button type="button" className="lm-pimg" aria-label={`Xem ảnh ${p.name}`} onClick={() => openGallery(p)} style={{ background: g?.tint }}>
+      <li key={p.key} className="lm-item" data-on={on}>
+        <button type="button" className="lm-thumb" aria-label={`Xem ảnh ${p.name}`} onClick={() => openGallery(p)} style={{ background: g?.tint }}>
           {img ? <img src={img.thumb || img.src} alt="" loading="lazy" style={{ objectPosition: `center ${img.focus_y}%` }} />
-            : <span className="lm-noimg"><NoImage />Ảnh đang cập nhật</span>}
-          {p.images.length > 1 && <span className="lm-multi"><GalleryIcon />{p.images.length}</span>}
+            : <NoImage size={24} />}
+          {p.images.length > 1 && <span className="lm-thumb-count"><GalleryIcon size={10} />{p.images.length}</span>}
         </button>
-        {!readOnly && (
-          <button type="button" className={`lm-fav${bumped === p.key ? " lm-bump" : ""}`} aria-label={`Thích ${p.name}`} aria-pressed={on} onClick={() => toggleFav(p)}>
-            <Heart fill={on ? "#ffffff" : "none"} color={on ? "#ffffff" : "#000000"} />
+        <div className="lm-item-text">
+          <span className="lm-clamp lm-item-name">{p.name}</span>
+          <span className="lm-clamp1 lm-item-sub">{p.description || tagFor(p, groupsByKey)}</span>
+          {note && <span className="lm-clamp lm-item-note">“{note}”</span>}
+        </div>
+        {q.product_notes && !readOnly && (
+          <button type="button" className="lm-note-btn" data-has={!!note} aria-label={`Nhận xét về ${p.name}`} onClick={() => setNoteFor(p.key)}>
+            <Bubble fill={note ? "#ffffff" : "none"} color={note ? "#005a9f" : "#4a5863"} />
           </button>
         )}
-        <div className="lm-pbody">
-          <div className="lm-pbody-text">
-            <span className="lm-clamp lm-pname">{p.name}</span>
-            <span className="lm-ptag" data-on={on}>{on ? "Đã thích" : tagFor(p, groupsByKey)}</span>
-            {note && <span className="lm-clamp lm-pnote">“{note}”</span>}
-          </div>
-          {q.product_notes && !readOnly && (
-            <button type="button" className="lm-note-btn" data-has={!!note} aria-label={`Nhận xét về ${p.name}`} onClick={() => setNoteFor(p.key)}>
-              <Bubble fill={note ? "#ffffff" : "none"} color={note ? "#005a9f" : "#4d4d4d"} />
-            </button>
-          )}
-        </div>
-      </div>
+        {!readOnly && (
+          <button type="button" className={`lm-heart${bumped === p.key ? " lm-bump" : ""}`} aria-label={`Thích ${p.name}`} aria-pressed={on} onClick={() => toggleFav(p)}>
+            <Heart size={26} fill={on ? "#dd2746" : "none"} color={on ? "#dd2746" : "#4a5863"} />
+          </button>
+        )}
+      </li>
     );
   };
 
-  const saveLabel = saveState === "saving" ? "Đang lưu nháp…" : saveState === "error" ? "! Chưa lưu được" : savedAt ? `Đã lưu · ${relTime(savedAt)}` : "Đã lưu nháp";
+  const saveLabel = saveState === "saving" ? "Đang lưu nháp…" : saveState === "error" ? "Chưa lưu được" : savedAt ? `Đã lưu · ${relTime(savedAt)}` : "Đã lưu nháp";
+  const head: Record<Tab, { title: string; help: string }> = {
+    products: { title: "Món anh/chị thích", help: "Chạm vào trái tim ở món anh/chị thích. Lựa chọn được lưu tự động." },
+    liked: { title: `Đã thích ${favItems.length} món`, help: readOnly ? "Chỉ xem lại, phiếu không còn gửi được." : "Bỏ chọn bằng nút ✕, có thể hoàn tác ngay." },
+    feedback: { title: "Cảm nhận và góp ý", help: "Không bắt buộc. Có thể sửa đến khi gửi." },
+    finish: { title: "Hoàn tất và gửi", help: "Xem lại lựa chọn của anh/chị rồi gửi cho team LerMao." },
+  };
+  const headCollapsed = tab === "products" && collapsed;
+  const nextTab: Tab | null = tabs.includes("feedback") ? "feedback" : tabs.includes("finish") ? "finish" : null;
+  const showFoot = !readOnly && !!nextTab && (tab === "products" || tab === "liked");
 
   return (
     <div className="lm-root">
-      <div className="lm-app">
-        {/* Top bar */}
-        <div className="lm-topbar">
-          <img className="lm-topbar-logo" src={MASCOT} alt="LerMao" />
-          <div className="lm-topbar-text">
-            <span style={{ fontSize: 14, lineHeight: "20px", fontWeight: 700 }}>Chào {name || "bạn"}</span>
-            <span style={{ fontSize: 12, lineHeight: "16px", color: "var(--ink-secondary)" }}>{data.survey.title}</span>
+      <div className="lm-app" data-foot={showFoot && !keyboard}>
+        {/* Header navy: lời chào + tiêu đề từng bước */}
+        <header className="lm-head" data-collapsed={headCollapsed}>
+          <div className="lm-head-inner">
+            <div className="lm-head-top">
+              <img className="lm-head-logo" src={MASCOT} alt="LerMao" />
+              <div className="lm-head-who">
+                <span>Chào {name || "bạn"}</span>
+                <span>{data.survey.title}</span>
+              </div>
+              {!readOnly ? (
+                <span role="status" className="lm-save" data-state={saveState}>
+                  {saveState === "saved" || saveState === "idle" ? <Check color="#d6e2ea" /> : null}{saveLabel}
+                </span>
+              ) : (
+                <span className="lm-save" data-state="saving">Chỉ xem</span>
+              )}
+            </div>
+            <h1 className={headCollapsed ? "lm-sr" : "lm-head-title"}>{head[tab].title}</h1>
+            {!headCollapsed && <p className="lm-head-help">{head[tab].help}</p>}
           </div>
-          {!readOnly ? (
-            <span role="status" className="lm-save-pill" data-state={saveState}>
-              {saveState === "saved" || saveState === "idle" ? <Check /> : null}{saveLabel}
-            </span>
-          ) : (
-            <span className="lm-save-pill" data-state="saving">Chỉ xem</span>
-          )}
-        </div>
+        </header>
+
+        {tabs.length > 1 && (
+          <nav aria-label="Điều hướng chính" className="lm-nav" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+            {tabs.map((t) => (
+              <button key={t} type="button" className="lm-nav-btn" aria-current={tab === t ? "page" : undefined} onClick={() => goTab(t)}>
+                <span>{TAB_LABEL[t]}</span>
+                {t === "liked" && favItems.length > 0 && <span key={badgePop} className={`lm-nav-count${badgePop ? " lm-pop" : ""}`}>{favItems.length}</span>}
+              </button>
+            ))}
+          </nav>
+        )}
 
         <div className="lm-main">
           {/* ===== Products ===== */}
           {tab === "products" && (
             <>
               <div className="lm-products-head">
-                {!collapsed && (
-                  <div className="lm-pad lm-title-row">
-                    <h2 className="lm-h2">Món anh/chị thích</h2>
-                    <span className="lm-count">{draft.favorites.length}/{data.items.length} đã chọn</span>
-                  </div>
-                )}
                 <div className="lm-pad">
                   <div className="lm-search">
                     <Search />
@@ -284,7 +302,7 @@ export default function SurveyShell(props: Props) {
                 )}
               </div>
               <div ref={paneRef} className="lm-pane lm-scroll" onScroll={(e) => setCollapsed((e.target as HTMLDivElement).scrollTop > 40)}>
-                <div className="lm-grid-pane">
+                <div className="lm-list-pane">
                   {qn && (
                     <p className="lm-search-info" role="status">
                       {pool.length} món khớp “{debounced.trim()}”{cat !== "all" ? ` trong ${activeGroup?.short_title}` : " trong tất cả nhóm"}
@@ -292,15 +310,15 @@ export default function SurveyShell(props: Props) {
                   )}
                   {sections.map((s) => (
                     <section key={s.title}>
-                      <div className="lm-group-head"><h3>{s.title}</h3><span>{s.items.length} món</span></div>
-                      <div className="lm-grid">{s.items.map(renderCard)}</div>
+                      <div className="lm-group-head"><h2>{s.title}</h2><span>{s.items.length} món</span></div>
+                      <ul className="lm-list">{s.items.map(renderCard)}</ul>
                     </section>
                   ))}
                   {qn && pool.length === 0 && (
                     <div className="lm-empty">
                       <SearchMinus />
                       <h3>Chưa thấy món “{debounced.trim()}”</h3>
-                      <p>{cat !== "all" ? <>Đang tìm trong <b style={{ color: "#000" }}>{activeGroup?.short_title}</b>. </> : null}Thử gõ ngắn hơn — hoặc tìm trong tất cả nhóm.</p>
+                      <p>{cat !== "all" ? <>Đang tìm trong <b style={{ color: "#000" }}>{activeGroup?.short_title}</b>. </> : null}Thử gõ ngắn hơn, hoặc tìm trong tất cả nhóm.</p>
                       <div className="lm-empty-actions">
                         {cat !== "all" && <button type="button" className="lm-btn-outline-link" onClick={() => pickCat("all")}>Tìm trong tất cả</button>}
                         <button type="button" className="lm-btn-soft" onClick={() => setQuery("")}>Xoá tìm kiếm</button>
@@ -308,7 +326,7 @@ export default function SurveyShell(props: Props) {
                     </div>
                   )}
                   {!qn && data.items.length === 0 && (
-                    <div className="lm-empty"><img src={MASCOT} alt="" width={96} height={96} /><h3>Danh sách món đang cập nhật</h3></div>
+                    <div className="lm-empty"><img src={MASCOT} alt="" width={96} height={92} style={{ objectFit: "contain" }} /><h3>Danh sách món đang cập nhật</h3></div>
                   )}
                 </div>
               </div>
@@ -319,53 +337,51 @@ export default function SurveyShell(props: Props) {
           {tab === "liked" && (
             <div ref={paneRef} className="lm-pane lm-scroll">
               <div className="lm-liked">
-                <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  <h2 className="lm-h2">Đã thích <span style={{ color: "var(--crimson)" }}>{favItems.length}</span></h2>
-                  {!readOnly && <span style={{ fontSize: 13, lineHeight: "20px", color: "var(--ink-secondary)" }}>Bỏ chọn bằng nút ✕ — có thể hoàn tác ngay.</span>}
-                </div>
                 {favItems.length > 0 ? (
                   <>
                     {data.groups.map((g) => {
                       const items = favItems.filter((p) => p.group === g.key);
                       if (!items.length) return null;
                       return (
-                        <div key={g.key} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                          <h3 className="lm-liked-group">{g.short_title} · {items.length}</h3>
-                          {items.map((p) => {
-                            const note = noteSummary(draft.notes[p.key]);
-                            const img = p.images[0];
-                            return (
-                              <div key={p.key} className="lm-row">
-                                <button type="button" className="lm-row-thumb" aria-label={`Xem ảnh ${p.name}`} onClick={() => openGallery(p)} style={{ background: g.tint }}>
-                                  {img && <img src={img.thumb || img.src} alt="" style={{ objectPosition: `center ${img.focus_y}%` }} />}
-                                </button>
-                                <div className="lm-row-text">
-                                  <span className="lm-clamp" style={{ fontSize: 15, lineHeight: "21px", fontWeight: 600 }}>{p.name}</span>
-                                  <span style={{ fontSize: 12, lineHeight: "18px", color: "var(--ink-secondary)" }}>{tagFor(p, groupsByKey)}</span>
-                                  {note ? <span className="lm-clamp" style={{ fontSize: 13, lineHeight: "18px", fontStyle: "italic", color: "var(--link)" }}>“{note}”</span>
-                                    : q.product_notes && !readOnly ? <button type="button" onClick={() => setNoteFor(p.key)} style={{ alignSelf: "flex-start", minHeight: 32, padding: 0, border: 0, background: "transparent", color: "var(--link)", fontSize: 13, fontWeight: 700 }}>+ Thêm nhận xét</button> : null}
-                                </div>
-                                {q.product_notes && !readOnly && (
-                                  <button type="button" className="lm-note-btn" data-has={!!note} aria-label={`Nhận xét về ${p.name}`} onClick={() => setNoteFor(p.key)}>
-                                    <Bubble fill={note ? "#ffffff" : "none"} color={note ? "#005a9f" : "#4d4d4d"} />
+                        <section key={g.key}>
+                          <div className="lm-group-head"><h2>{g.short_title}</h2><span>{items.length} món</span></div>
+                          <ul className="lm-list">
+                            {items.map((p) => {
+                              const note = noteSummary(draft.notes[p.key]);
+                              const img = p.images[0];
+                              return (
+                                <li key={p.key} className="lm-item">
+                                  <button type="button" className="lm-thumb" aria-label={`Xem ảnh ${p.name}`} onClick={() => openGallery(p)} style={{ background: g.tint }}>
+                                    {img && <img src={img.thumb || img.src} alt="" style={{ objectPosition: `center ${img.focus_y}%` }} />}
                                   </button>
-                                )}
-                                {!readOnly && (
-                                  <button type="button" className="lm-row-x" aria-label={`Bỏ thích ${p.name}`} onClick={() => toggleFav(p, true)}><Close /></button>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
+                                  <div className="lm-item-text">
+                                    <span className="lm-clamp lm-item-name">{p.name}</span>
+                                    <span className="lm-clamp1 lm-item-sub">{p.description || tagFor(p, groupsByKey)}</span>
+                                    {note ? <span className="lm-clamp lm-item-note">“{note}”</span>
+                                      : q.product_notes && !readOnly ? <button type="button" className="lm-item-add" onClick={() => setNoteFor(p.key)}>+ Thêm nhận xét</button> : null}
+                                  </div>
+                                  {q.product_notes && !readOnly && (
+                                    <button type="button" className="lm-note-btn" data-has={!!note} aria-label={`Nhận xét về ${p.name}`} onClick={() => setNoteFor(p.key)}>
+                                      <Bubble fill={note ? "#ffffff" : "none"} color={note ? "#005a9f" : "#4a5863"} />
+                                    </button>
+                                  )}
+                                  {!readOnly && (
+                                    <button type="button" className="lm-row-x" aria-label={`Bỏ thích ${p.name}`} onClick={() => toggleFav(p, true)}><Close /></button>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </section>
                       );
                     })}
                     {!readOnly && <button type="button" className="lm-add-more" onClick={() => goTab("products")}>+ Thử thêm món khác</button>}
                   </>
                 ) : (
                   <div className="lm-empty" style={{ padding: "40px 12px" }}>
-                    <img src={MASCOT} alt="" width={120} height={120} style={{ objectFit: "contain" }} />
+                    <img src={MASCOT} alt="" width={120} height={115} style={{ objectFit: "contain" }} />
                     <h3 style={{ fontSize: 20, lineHeight: "28px" }}>Chưa có món nào</h3>
-                    <p>Thử món tại quầy, thấy ưng thì chạm tim trên thẻ món — món sẽ hiện ở đây.</p>
+                    <p>Thử món tại quầy, thấy ưng thì chạm trái tim ở món đó. Món sẽ hiện ở đây.</p>
                     <button type="button" className="lm-btn lm-btn-primary" onClick={() => goTab("products")}>Khám phá {data.items.length} món</button>
                   </div>
                 )}
@@ -379,11 +395,10 @@ export default function SurveyShell(props: Props) {
               <div className="lm-form">
                 {q.impressions && (
                   <section className="lm-section">
-                    <span className="lm-eyebrow">02 · Cảm nhận</span>
                     <h2 className="lm-q">{data.survey.impressions_title}</h2>
                     {data.survey.impressions_hint && <p className="lm-hint">{data.survey.impressions_hint}</p>}
                     <span role="status" className="lm-counter">
-                      {pickedAdjs.length ? `Đã chọn ${pickedAdjs.length} tính từ · chọn bao nhiêu tùy ý` : "Chọn bao nhiêu tùy ý · không bắt buộc"}
+                      {pickedAdjs.length ? `Đã chọn ${pickedAdjs.length} tính từ, chọn bao nhiêu tùy ý` : "Chọn bao nhiêu tùy ý, không bắt buộc"}
                     </span>
                     <div className="lm-adj-grid">
                       {data.settings.adjectives.map((a) => {
@@ -406,7 +421,6 @@ export default function SurveyShell(props: Props) {
                 )}
                 {q.discomfort && (
                   <section className="lm-section" style={{ gap: 8 }}>
-                    <span className="lm-eyebrow">03 · Góp ý</span>
                     <label htmlFor="lm-fb1" className="lm-q-sm">{data.survey.discomfort_title}</label>
                     {data.survey.discomfort_hint && <p className="lm-hint">{data.survey.discomfort_hint}</p>}
                     <textarea id="lm-fb1" className="lm-textarea" rows={4} maxLength={1000} placeholder="VD: chỗ ngồi hơi chật, chờ món lâu…"
@@ -416,7 +430,6 @@ export default function SurveyShell(props: Props) {
                 )}
                 {q.expectation && (
                   <section className="lm-section" style={{ gap: 8 }}>
-                    <span className="lm-eyebrow">04 · Kỳ vọng</span>
                     <label htmlFor="lm-fb2" className="lm-q-sm">{data.survey.expectation_title}</label>
                     <textarea id="lm-fb2" className="lm-textarea" rows={4} maxLength={1000}
                       placeholder="VD: thêm công thức pha chế gia đình, có phiên Q&A riêng, được thử nghiệm nguyên liệu mới, …"
@@ -435,13 +448,12 @@ export default function SurveyShell(props: Props) {
               <div className="lm-form" style={{ gap: 20 }}>
                 {q.rating && (
                   <section className="lm-section">
-                    <span className="lm-eyebrow">05 · Hài lòng tổng thể</span>
                     <h2 className="lm-q">{data.survey.rating_title}</h2>
                     <div id="lm-rating" tabIndex={-1} role="radiogroup" aria-label="Mức độ hài lòng từ 1 đến 5" aria-describedby={ratingErr ? "lm-rating-err" : undefined} className="lm-stars">
                       {[1, 2, 3, 4, 5].map((n) => (
                         <button key={n} type="button" role="radio" aria-checked={draft.rating === n} aria-label={`${n} sao`} className="lm-star" data-fill={draft.rating >= n}
                           onClick={() => { update({ rating: n }); setRatingErr(false); }}>
-                          <Star fill={draft.rating >= n ? "#f6b31f" : "none"} color={draft.rating >= n ? "#162d3c" : "#4d4d4d"} />
+                          <Star fill={draft.rating >= n ? "#f6b31f" : "none"} color={draft.rating >= n ? "#162d3c" : "#4a5863"} />
                           <span>{n}</span>
                         </button>
                       ))}
@@ -454,7 +466,7 @@ export default function SurveyShell(props: Props) {
                   <section className="lm-summary">
                     <div className="lm-summary-head">
                       <h3>Món đã thích · {favItems.length}</h3>
-                      <button type="button" className="lm-btn-ghost" style={{ minHeight: 36 }} onClick={() => goTab("liked")}>Sửa</button>
+                      <button type="button" className="lm-btn-ghost" onClick={() => goTab("liked")}>Sửa</button>
                     </div>
                     {favItems.length ? (
                       <div className="lm-scroll lm-fav-strip">
@@ -465,19 +477,19 @@ export default function SurveyShell(props: Props) {
                           </div>
                         ))}
                       </div>
-                    ) : <span style={{ fontSize: 14, color: "var(--ink-secondary)" }}>Chưa chọn món nào — vẫn có thể gửi.</span>}
+                    ) : <span style={{ fontSize: 14, color: "var(--ink-secondary)" }}>Chưa chọn món nào, vẫn có thể gửi.</span>}
                   </section>
                 )}
                 {(q.impressions || q.discomfort || q.expectation || q.product_notes) && (
                   <section className="lm-summary" style={{ gap: 8 }}>
                     <div className="lm-summary-head">
                       <h3>Cảm nhận &amp; góp ý</h3>
-                      {tabs.includes("feedback") && <button type="button" className="lm-btn-ghost" style={{ minHeight: 36 }} onClick={() => goTab("feedback")}>Sửa</button>}
+                      {tabs.includes("feedback") && <button type="button" className="lm-btn-ghost" onClick={() => goTab("feedback")}>Sửa</button>}
                     </div>
                     {q.impressions && <span className="lm-summary-line"><b>Tính từ:</b> {pickedAdjs.length ? pickedAdjs.join(", ") : "Bỏ trống"}</span>}
                     {q.discomfort && <span className="lm-summary-line"><b>Chưa thoải mái:</b> {sum(draft.discomfort)}</span>}
                     {q.expectation && <span className="lm-summary-line"><b>Mong đợi:</b> {sum(draft.expectation)}</span>}
-                    {q.product_notes && <span className="lm-summary-line"><b>Nhận xét từng món:</b> {noteKeys.length ? `${noteKeys.length} món — ${noteKeys.map((k) => itemsByKey.get(k)?.name).join(", ")}` : "Chưa có"}</span>}
+                    {q.product_notes && <span className="lm-summary-line"><b>Nhận xét từng món:</b> {noteKeys.length ? `${noteKeys.length} món: ${noteKeys.map((k) => itemsByKey.get(k)?.name).join(", ")}` : "Chưa có"}</span>}
                   </section>
                 )}
                 <section className="lm-guestline">
@@ -487,7 +499,7 @@ export default function SurveyShell(props: Props) {
                 {submitError && (
                   <div role="alert" className="lm-error-banner"><Alert /><span style={{ flex: "1 1 auto" }}>{submitError}</span></div>
                 )}
-                <button type="button" className="lm-btn lm-btn-submit" onClick={trySubmit} disabled={submitting} aria-busy={submitting}>
+                <button type="button" className="lm-btn lm-btn-primary lm-btn-submit" onClick={trySubmit} disabled={submitting} aria-busy={submitting}>
                   {submitting ? "Đang gửi…" : submitError ? "Thử gửi lại" : "Gửi đánh giá"}
                 </button>
                 <p className="lm-fineprint">Sau khi gửi, phiếu được khoá. Có thể gửi bất kỳ lúc nào trước khi workshop kết thúc.</p>
@@ -503,22 +515,15 @@ export default function SurveyShell(props: Props) {
           </div>
         )}
 
-        {tabs.length > 1 && (
-          <nav aria-label="Điều hướng chính" className="lm-nav" hidden={keyboard} style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
-            {tabs.map((t) => (
-              <button key={t} type="button" className="lm-nav-btn" aria-current={tab === t ? "page" : undefined} onClick={() => goTab(t)}>
-                <span className="lm-nav-bar" />
-                <span className="lm-nav-icon">
-                  {t === "products" && <Cup />}
-                  {t === "liked" && <Heart size={24} color="currentColor" />}
-                  {t === "feedback" && <Bubble size={24} color="currentColor" />}
-                  {t === "finish" && <CheckCircle />}
-                  {t === "liked" && favItems.length > 0 && <span key={badgePop} className={`lm-badge${badgePop ? " lm-pop" : ""}`}>{favItems.length}</span>}
-                </span>
-                <span>{TAB_LABEL[t]}</span>
+        {showFoot && nextTab && (
+          <div className="lm-foot" hidden={keyboard}>
+            <div className="lm-foot-inner">
+              <span className="lm-foot-count" role="status">Đã thích <strong>{favItems.length} món</strong></span>
+              <button type="button" className="lm-btn lm-btn-primary" onClick={() => goTab(nextTab)}>
+                {nextTab === "feedback" ? "Tiếp tục góp ý" : "Tiếp tục: Hoàn tất"}
               </button>
-            ))}
-          </nav>
+            </div>
+          </div>
         )}
       </div>
 
@@ -597,7 +602,7 @@ function GalleryOverlay({ item, index, tag, on, readOnly, hasNote, allowNotes, o
       <div className="lm-gallery-head">
         <div style={{ flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column" }}>
           <span style={{ fontSize: 16, lineHeight: "22px", fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</span>
-          <span style={{ fontSize: 12, lineHeight: "16px", opacity: 0.8 }}>{tag}</span>
+          <span className="lm-gallery-tag">{tag}</span>
         </div>
         <span className="lm-gallery-counter">{n ? `${i + 1} / ${n}` : "0 / 0"}</span>
         <button type="button" aria-label="Đóng" className="lm-round lm-round-dark" onClick={onClose}><Close size={20} color="#ffffff" /></button>
@@ -611,8 +616,8 @@ function GalleryOverlay({ item, index, tag, on, readOnly, hasNote, allowNotes, o
           if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && n > 1) onIndex(dx < 0 ? i + 1 : i - 1);
           else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) onClose();
         }}>
-        {img ? <img src={img.src} alt={`${item.name} — ảnh ${i + 1} / ${n}`} />
-          : <span style={{ fontSize: 14, opacity: 0.8 }}>Ảnh sản phẩm đang cập nhật</span>}
+        {img ? <img src={img.src} alt={`${item.name}, ảnh ${i + 1} / ${n}`} />
+          : <span style={{ fontSize: 14, color: "#d6e2ea" }}>Ảnh sản phẩm đang cập nhật</span>}
         {n > 1 && (
           <>
             <button type="button" aria-label="Ảnh trước" className="lm-round lm-round-light lm-gallery-prev" onClick={() => onIndex(i - 1)}><Chevron dir="left" /></button>
@@ -624,13 +629,13 @@ function GalleryOverlay({ item, index, tag, on, readOnly, hasNote, allowNotes, o
       <div className="lm-gallery-foot">
         {!readOnly && (
           <button type="button" className="lm-gal-fav" aria-pressed={on} onClick={onToggle}>
-            <Heart fill={on ? "#ffffff" : "none"} color={on ? "#ffffff" : "#000000"} />{on ? "Đã thích món này" : "Thích món này"}
+            <Heart fill={on ? "#ffffff" : "none"} color={on ? "#ffffff" : "#dd2746"} />{on ? "Đã thích món này" : "Thích món này"}
           </button>
         )}
         {allowNotes && !readOnly && (
           <button type="button" className="lm-gal-note" onClick={onNote}><Bubble color="#ffffff" />{hasNote ? "Sửa nhận xét về món" : "Viết nhận xét về món"}</button>
         )}
-        <span style={{ textAlign: "center", fontSize: 12, opacity: 0.8 }}>Vuốt ngang để xem ảnh khác · Vuốt xuống để đóng</span>
+        <span>Vuốt ngang để xem ảnh khác · Vuốt xuống để đóng</span>
       </div>
     </div>
   );
@@ -652,15 +657,14 @@ function NoteSheet({ item, tag, liked, tint, tags, initial, onClose, onSave }: {
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <span className="lm-note-thumb" style={{ background: tint }}>{img && <img src={img.thumb || img.src} alt="" style={{ objectPosition: `center ${img.focus_y}%` }} />}</span>
           <div style={{ flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column" }}>
-            <span id="lm-note-title" className="lm-eyebrow">Nhận xét về món</span>
-            <b className="lm-clamp" style={{ fontSize: 16, lineHeight: "22px" }}>{item.name}</b>
-            <span style={{ fontSize: 12, color: "var(--ink-secondary)" }}>{tag}{liked ? " · Đã thích" : ""}</span>
+            <h2 id="lm-note-title" className="lm-clamp lm-sheet-title">Nhận xét về {item.name}</h2>
+            <span style={{ fontSize: 13, lineHeight: "18px", color: "var(--ink-secondary)" }}>{tag}{liked ? " · Đã thích" : ""}</span>
           </div>
           <button type="button" aria-label="Đóng" className="lm-round" style={{ background: "var(--surface)" }} onClick={onClose}><Close /></button>
         </div>
         {tags.length > 0 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <span style={{ fontSize: 13, fontWeight: 700 }}>Gợi ý nhanh <span style={{ fontWeight: 500, color: "var(--ink-secondary)" }}>· chạm để chọn nhiều</span></span>
+            <span style={{ fontSize: 14, fontWeight: 700 }}>Gợi ý nhanh <span style={{ fontWeight: 500, color: "var(--ink-secondary)" }}>· chạm để chọn nhiều</span></span>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {tags.map((t) => {
                 const on = picked.includes(t);
@@ -669,7 +673,7 @@ function NoteSheet({ item, tag, liked, tint, tags, initial, onClose, onSave }: {
             </div>
           </div>
         )}
-        <label htmlFor="lm-note" style={{ fontSize: 13, fontWeight: 700 }}>Cảm nhận của anh/chị</label>
+        <label htmlFor="lm-note" style={{ fontSize: 14, fontWeight: 700 }}>Cảm nhận của anh/chị</label>
         <textarea id="lm-note" rows={3} maxLength={300} className="lm-textarea" style={{ minHeight: 96, resize: "none" }}
           placeholder="Vị, độ ngọt, kết cấu, ý tưởng phối món…" value={text} onChange={(e) => setText(e.target.value.slice(0, 300))} />
         <div className="lm-meta-row"><span>Không bắt buộc · không tự thêm vào “Đã thích”</span><span>{text.length}/300</span></div>
