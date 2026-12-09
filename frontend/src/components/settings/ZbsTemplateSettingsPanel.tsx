@@ -384,7 +384,7 @@ export default function ZbsTemplateSettingsPanel() {
               </label>}
             </div>
             <div className="mt-3 flex flex-col gap-2 sm:mt-0 sm:flex-row">
-              <form onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(searchInput); }} className="flex">
+              <form onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(searchInput); }} className="relative flex">
                 <label htmlFor="zbs-template-search" className="sr-only">Tìm mẫu tin ZBS</label>
                 <input id="zbs-template-search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Tìm theo tên hoặc mã mẫu tin" className="min-h-11 min-w-0 rounded-l-md border border-line px-3 text-sm outline-none focus:border-brand sm:w-64" />
                 <button type="submit" className="rounded-r-md border border-l-0 border-line px-3 text-sm font-semibold text-brand-teal">Tìm</button>

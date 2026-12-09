@@ -908,7 +908,7 @@ export default function UserAccessTable() {
     {success && <div role="status" className="rounded-md border border-success-border bg-success-soft p-3 text-sm text-success lg:shrink-0">{success}</div>}
 
     {/* Màn hình rộng: bảng. Hẹp hơn: danh sách thẻ để không phải cuộn ngang. */}
-    <div className="admin-table-scroll admin-users-table-scroll hidden rounded-lg border border-line bg-white xl:block">
+    <div className="admin-table-scroll admin-users-table-scroll relative hidden rounded-lg border border-line bg-white xl:block">
       <table className="w-full text-sm">
         <caption className="sr-only">Danh sách người dùng, trạng thái và quyền truy cập workshop</caption>
         <thead className="text-left text-xs text-muted">
@@ -937,7 +937,7 @@ export default function UserAccessTable() {
       {!loading && !filtered.length && <EmptyState filtersActive={filtersActive} onReset={resetFilters} />}
     </div>
 
-    <ul className="grid gap-3 md:grid-cols-2 lg:min-h-0 lg:flex-1 lg:content-start lg:overflow-y-auto xl:hidden" aria-label="Danh sách người dùng">
+    <ul className="relative grid gap-3 md:grid-cols-2 lg:min-h-0 lg:flex-1 lg:content-start lg:overflow-y-auto xl:hidden" aria-label="Danh sách người dùng">
       {loading ? [1, 2, 3].map((item) => <li key={item} className="h-40 animate-pulse rounded-lg bg-surface-muted" />) : filtered.map((user) => <li key={user.id} className="min-w-0 space-y-3 rounded-lg border border-line bg-white p-4">
         <div className="flex items-start justify-between gap-3">{userCell(user)}<StatusBadge active={user.is_active} /></div>
         <dl className="grid grid-cols-[6rem_1fr] items-center gap-x-3 gap-y-2 text-sm">
