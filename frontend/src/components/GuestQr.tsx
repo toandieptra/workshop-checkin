@@ -105,10 +105,6 @@ export default function GuestQr({
         </button>
       </div>
 
-      <div ref={qrRef} className="fixed -left-[9999px] top-0" aria-hidden="true">
-        <QRCode value={payload} size={240} level="M" />
-      </div>
-
       {open && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
@@ -121,7 +117,9 @@ export default function GuestQr({
             <h3 className="font-heading font-bold text-lg text-brand-teal">{guestName}</h3>
             <p className="text-xs text-muted mt-1">{workshopName}</p>
             <p className="text-xs font-semibold text-brand mt-2">QR dành cho nhân viên check-in</p>
-            <div className="inline-block bg-white p-4 border border-line rounded-lg mt-4">
+            {/* Chỉ vẽ QR khi mở hộp thoại; nút "Tải QR" lấy SVG từ chính khung này.
+                Trước đây mỗi thẻ khách luôn vẽ sẵn một QR ẩn, khiến danh sách dài render rất chậm. */}
+            <div ref={qrRef} className="inline-block bg-white p-4 border border-line rounded-lg mt-4">
               <QRCode value={payload} size={240} level="M" />
             </div>
             <p className="text-[10px] text-muted mt-2">Khách đưa mã này cho nhân viên tại quầy. Mã không dùng để tự check-in.</p>

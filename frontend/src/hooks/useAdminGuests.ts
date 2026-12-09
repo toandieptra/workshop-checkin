@@ -121,6 +121,28 @@ function filterGuestsBySearch(guests: Guest[], search: string): Guest[] {
   });
 }
 
+type ZbsStatusMap = Record<string, Record<string, ZbsDelivery>>;
+
+/**
+ * Poll zbs-status 5 giây/lần luôn trả object mới. Giữ lại object cũ của từng khách khi nội dung
+ * không đổi (và cả map khi không khách nào đổi), để danh sách không phải render lại toàn bộ.
+ */
+function keepUnchangedZbs(prev: ZbsStatusMap, next: ZbsStatusMap): ZbsStatusMap {
+  const prevKeys = Object.keys(prev);
+  let changed = prevKeys.length !== Object.keys(next).length;
+  const merged: ZbsStatusMap = {};
+  for (const [guestId, deliveries] of Object.entries(next)) {
+    const old = prev[guestId];
+    if (old && JSON.stringify(old) === JSON.stringify(deliveries)) {
+      merged[guestId] = old;
+    } else {
+      merged[guestId] = deliveries;
+      changed = true;
+    }
+  }
+  return changed ? merged : prev;
+}
+
 /**
  * Hook tập trung state + action cho trang Admin Khách mời.
  * Cả MobileAdmin và DesktopAdmin cùng consume để tránh duplicate logic.
@@ -249,7 +271,7 @@ export function useAdminGuests() {
     const request = ++zbsRequest.current;
     try {
       const data = await api<Record<string, Record<string, ZbsDelivery>>>("/workshops/" + id + "/zbs-status", { background: true });
-      if (current(snapshot, id, PERMISSIONS.zbsView) && request === zbsRequest.current) setZbsStatus(data);
+      if (current(snapshot, id, PERMISSIONS.zbsView) && request === zbsRequest.current) setZbsStatus((prev) => keepUnchangedZbs(prev, data));
     } catch {
       if (current(snapshot, id) && request === zbsRequest.current) setZbsStatus({});
     }
@@ -308,7 +330,22 @@ export function useAdminGuests() {
     return () => clearInterval(timer);
   }, [scope, wid, loadZbsStatus]);
 
-  const guestsWithZbs = useMemo(() => guests.filter((guest) => guest.workshop_id === wid && canForWorkshop(PERMISSIONS.guestsView, wid)).map((guest) => ({ ...guest, zbs: zbsStatus[guest.id] })), [guests, zbsStatus, wid, canForWorkshop]);
+  // Giữ nguyên object của từng dòng khi khách và trạng thái ZBS không đổi, để thẻ khách (đã memo)
+  // không render lại mỗi lần gõ tìm kiếm hay mỗi lượt poll ZBS.
+  const mergedGuestCache = useRef(new Map<string, { guest: Guest; zbs: Guest["zbs"]; merged: Guest }>());
+  const guestsWithZbs = useMemo(() => {
+    if (!canForWorkshop(PERMISSIONS.guestsView, wid)) return [];
+    const cache = mergedGuestCache.current;
+    return guests.filter((guest) => guest.workshop_id === wid).map((guest) => {
+      const zbs = zbsStatus[guest.id];
+      const hit = cache.get(guest.id);
+      if (hit && hit.guest === guest && hit.zbs === zbs) return hit.merged;
+      const merged = { ...guest, zbs };
+      cache.set(guest.id, { guest, zbs, merged });
+      return merged;
+    });
+  }, [guests, zbsStatus, wid, canForWorkshop]);
+  useEffect(() => { mergedGuestCache.current.clear(); }, [wid]);
   useEffect(() => {
     setGuestDetails((data) => Object.fromEntries(Object.entries(data).map(([id, state]) => [id, state.data ? { ...state, data: { ...state.data, zbs: zbsStatus[id] } } : state])));
   }, [zbsStatus]);

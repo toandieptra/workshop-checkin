@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { PERMISSIONS } from "@/lib/permissions";
 import QrDisplay from "@/components/QrDisplay";
@@ -272,6 +272,20 @@ export default function MobileAdmin() {
   const [origin, setOrigin] = useState(getPublicOrigin);
   const [editGuest, setEditGuest] = useState<DuplicatedGuestInfo | null>(null);
 
+  // Hành động của thẻ khách luôn giữ cùng một object (đọc hàm mới nhất qua ref), để GuestCard
+  // đã memo không render lại cả danh sách mỗi lần gõ tìm kiếm hay khi callback của hook đổi.
+  const latestActions = useRef({ confirmRegistration, doUncheckin, toggleVip, copyPhone, delGuest, retryZbs });
+  latestActions.current = { confirmRegistration, doUncheckin, toggleVip, copyPhone, delGuest, retryZbs };
+  const [cardActions] = useState<GuestCardActions>(() => ({
+    confirmRegistration: (g) => { void latestActions.current.confirmRegistration(g); },
+    checkin: (g) => setCheckinGuest(g),
+    uncheckin: (g) => { void latestActions.current.doUncheckin(g); },
+    toggleVip: (g) => { void latestActions.current.toggleVip(g); },
+    copyPhone: (phone) => { void latestActions.current.copyPhone(phone); },
+    remove: (id) => { void latestActions.current.delGuest(id); },
+    retryZbs: (delivery) => { void latestActions.current.retryZbs(delivery); },
+  }));
+
   useEffect(() => {
     setShowAddForm(false); setShowScanner(false); setCheckinGuest(null); setEditGuest(null);
   }, [wid, accessKey]);
@@ -386,7 +400,7 @@ export default function MobileAdmin() {
           <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
           <input
             type="search"
-            className="w-full pl-9 pr-9 py-2.5 border border-line rounded-md text-sm bg-surface text-brand-teal placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none"
+            className="w-full pl-9 pr-9 py-2.5 border border-line rounded-md text-sm bg-surface [&::-webkit-search-cancel-button]:appearance-none text-brand-teal placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none"
             placeholder="Tìm tên, SĐT, công ty..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -467,15 +481,9 @@ export default function MobileAdmin() {
           visibleGuests.map((g) => (
             <GuestCard
               key={g.id}
-               g={g}
-               onConfirmRegistration={() => confirmRegistration(g)}
-               onCheckin={() => setCheckinGuest(g)}
-              onUncheckin={() => doUncheckin(g)}
-              onToggleVip={() => toggleVip(g)}
-              onCopyPhone={() => g.phone && copyPhone(g.phone)}
-              onDelete={() => delGuest(g.id)}
-               onRetryZbs={retryZbs}
-               busy={busyGuestIds.has(g.id)}
+              g={g}
+              actions={cardActions}
+              busy={busyGuestIds.has(g.id)}
               workshopId={currentWorkshop?.id || ""}
               workshopName={currentWorkshop?.name || "Workshop"}
               duplicatePhone={duplicatePhones.has(normalizePhone(g.phone))}
@@ -628,33 +636,39 @@ function KpiCard({
 
 const SWIPE_REVEAL_WIDTH = 88; // px — bề rộng nút Xoá lộ ra khi vuốt trái
 
-function GuestCard({
+interface GuestCardActions {
+  confirmRegistration: (g: Guest) => void;
+  checkin: (g: Guest) => void;
+  uncheckin: (g: Guest) => void;
+  toggleVip: (g: Guest) => void;
+  copyPhone: (phone: string) => void;
+  remove: (guestId: string) => void;
+  retryZbs: (delivery: ZbsDelivery) => void;
+}
+
+// memo: danh sách có thể vài trăm thẻ; chỉ thẻ có dữ liệu đổi mới render lại.
+const GuestCard = memo(function GuestCard({
   g,
-  onConfirmRegistration,
-  onCheckin,
-  onUncheckin,
-  onToggleVip,
-  onCopyPhone,
-  onDelete,
-  onRetryZbs,
+  actions,
   workshopId,
   workshopName,
   busy,
   duplicatePhone,
 }: {
   g: Guest;
-  onConfirmRegistration: () => void;
-  onCheckin: () => void;
-  onUncheckin: () => void;
-  onToggleVip: () => void;
-  onCopyPhone: () => void;
-  onDelete: () => void;
-  onRetryZbs: (delivery: ZbsDelivery) => void;
+  actions: GuestCardActions;
   workshopId: string;
   workshopName: string;
   busy: boolean;
   duplicatePhone?: boolean;
 }) {
+  const onConfirmRegistration = () => actions.confirmRegistration(g);
+  const onCheckin = () => actions.checkin(g);
+  const onUncheckin = () => actions.uncheckin(g);
+  const onToggleVip = () => actions.toggleVip(g);
+  const onCopyPhone = () => { if (g.phone) actions.copyPhone(g.phone); };
+  const onDelete = () => actions.remove(g.id);
+  const onRetryZbs = actions.retryZbs;
   const { canForWorkshop } = useAuth();
   const can = (permission: string) => canForWorkshop(permission, workshopId);
   const vip = isVip(g);
@@ -738,7 +752,9 @@ function GuestCard({
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
         style={{
-          transform: `translateX(-${offset}px)`,
+          // Chỉ đặt transform khi đang vuốt: transform (kể cả translateX(0)) biến thẻ thành khung chứa
+          // của mọi phần tử position:fixed bên trong, khiến hộp thoại QR bị kẹt trong thẻ.
+          transform: offset || dragging ? `translateX(-${offset}px)` : "none",
           transition: dragging ? "none" : "transform 0.2s ease-out",
         }}
         className={`relative bg-surface border rounded-md p-3 shadow-sm ${
@@ -886,7 +902,7 @@ function GuestCard({
       </div>
     </div>
   );
-}
+});
 
 // =============================================================================
 // Empty state — search SĐT không khớp → gợi ý thêm nhanh
