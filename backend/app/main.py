@@ -1,4 +1,5 @@
 import asyncio
+import uuid
 import logging
 
 from contextlib import asynccontextmanager
@@ -73,6 +74,8 @@ async def lifespan(app: FastAPI):
     if settings.LARK_DIRECTORY_SYNC_ENABLED:
         _directory_sync_task = asyncio.create_task(_directory_sync_loop())
     global _zbs_task
+    if settings.ZBS_ENABLED and not (settings.ZBS_OA_SECRET_KEY or settings.ZBS_WEBHOOK_SECRET):
+        log.warning("ZBS_OA_SECRET_KEY / ZBS_WEBHOOK_SECRET chưa cấu hình: /api/webhooks/zbs sẽ từ chối mọi request")
     if settings.ZBS_ENABLED:
         from .services import zbs
         _zbs_task = asyncio.create_task(zbs.worker_loop(async_session_maker))
@@ -221,7 +224,13 @@ async def health():
 
 @app.websocket("/ws")
 async def ws_endpoint(ws: WebSocket):
-    await manager.connect(ws)
+    # Bắt buộc chọn một workshop: client chỉ nhận welcome event của workshop đó.
+    try:
+        workshop_id = str(uuid.UUID(ws.query_params.get("workshop_id") or ""))
+    except ValueError:
+        await ws.close(code=1008)
+        return
+    await manager.connect(ws, workshop_id)
     try:
         while True:
             msg = await ws.receive_text()

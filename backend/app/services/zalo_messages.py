@@ -563,13 +563,19 @@ async def enqueue_auto_send(db: AsyncSession, guest: Guest, event_type: str) -> 
         key = f"{event_type}:{template.id}:{guest.id}"
         if await _already_auto_sent(db, template.id, guest.id, event_type):
             continue
+        # Auto-send chạy ngay trong request check-in / đăng ký: lỗi của Smax hoặc bridge
+        # (timeout, 429, 5xx, HTTPException 503…) không được làm hỏng nghiệp vụ chính.
+        # Savepoint để dòng delivery dở dang bị rollback, phần còn lại của giao dịch vẫn commit được.
         try:
-            delivery = await create_delivery(
-                db, template, [guest], created_by=None, idempotency_key=key,
-            )
+            async with db.begin_nested():
+                delivery = await create_delivery(
+                    db, template, [guest], created_by=None, idempotency_key=key,
+                )
             deliveries.append(delivery)
         except ValueError as exc:
             log.warning("auto-send %s skipped for template=%s guest=%s: %s", event_type, template.id, guest.id, exc)
+        except Exception:
+            log.exception("auto-send %s failed for template=%s guest=%s", event_type, template.id, guest.id)
     return deliveries
 
 

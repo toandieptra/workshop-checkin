@@ -121,16 +121,21 @@ async def get_latest_welcome(
 ):
     """Return the most recent welcome event for welcome display page.
 
-    Khi truyền ``workshop_id`` (query string), chỉ trả event thuộc workshop đó.
-    Khi không truyền, giữ hành vi cũ: trả event mới nhất toàn cục (phục vụ
-    màn hình grid cũ).
+    Endpoint công khai cho màn hình /welcome nên bắt buộc ``workshop_id``: chỉ trả
+    event thuộc workshop đó, không bao giờ trả event toàn cục (lộ tên khách workshop khác).
     """
-    stmt = select(WelcomeEvent).order_by(WelcomeEvent.created_at.desc()).limit(1)
-    if workshop_id:
-        try:
-            stmt = stmt.where(WelcomeEvent.workshop_id == UUID(workshop_id))
-        except ValueError:
-            return None
+    if not workshop_id:
+        return None
+    try:
+        wid = UUID(workshop_id)
+    except ValueError:
+        return None
+    stmt = (
+        select(WelcomeEvent)
+        .where(WelcomeEvent.workshop_id == wid)
+        .order_by(WelcomeEvent.created_at.desc())
+        .limit(1)
+    )
     row = (await db.execute(stmt)).scalar_one_or_none()
     if not row:
         return None

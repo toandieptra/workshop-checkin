@@ -4,6 +4,7 @@ from datetime import date, time
 from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
 
 from app.config import settings
 from app.models import Guest, Workshop
@@ -311,6 +312,27 @@ def test_resolve_recipients_uses_one_bulk_request_and_keeps_not_found_ineligible
     assert len(calls[0][2]["recipients"]) == 2
 
 
+
+class _Savepoint:
+    def __init__(self, db):
+        self.db = db
+
+    async def __aenter__(self):
+        self.db.savepoints.append("open")
+        return self
+
+    async def __aexit__(self, exc_type, *_args):
+        self.db.savepoints[-1] = "rolled_back" if exc_type else "released"
+        return False
+
+
+class _SavepointDb:
+    def __init__(self):
+        self.savepoints = []
+
+    def begin_nested(self):
+        return _Savepoint(self)
+
 def test_enqueue_auto_send_uses_active_templates_and_dedupes(monkeypatch):
     guest = Guest(id=uuid.uuid4(), full_name="Mai", phone="0901234567")
     active = SimpleNamespace(
@@ -332,7 +354,7 @@ def test_enqueue_auto_send_uses_active_templates_and_dedupes(monkeypatch):
         def __iter__(self):
             return iter([active])
 
-    class FakeDb:
+    class FakeDb(_SavepointDb):
         async def scalar(self, stmt):
             return None
 
@@ -376,7 +398,7 @@ def test_enqueue_auto_send_checkin_selects_flag(monkeypatch):
         def __iter__(self):
             return iter([template])
 
-    class FakeDb:
+    class FakeDb(_SavepointDb):
         async def scalar(self, stmt):
             return None
 
@@ -392,3 +414,44 @@ def test_enqueue_auto_send_checkin_selects_flag(monkeypatch):
     deliveries = asyncio.run(enqueue_auto_send(FakeDb(), guest, AUTO_SEND_CHECKIN))
     assert len(deliveries) == 1
     assert created == [f"{AUTO_SEND_CHECKIN}:{template.id}:{guest.id}"]
+
+
+def test_enqueue_auto_send_isolates_provider_errors(monkeypatch):
+    """Smax/bridge lỗi khi auto-send không được làm hỏng check-in hay đăng ký."""
+    guest = Guest(id=uuid.uuid4(), full_name="Mai", phone="0901234567")
+    broken = SimpleNamespace(
+        id=uuid.uuid4(), name="Broken", status="active",
+        auto_send_new_guest=False, auto_send_checkin=True,
+        content_blocks=[{"type": "text", "text": "Check-in ok"}],
+    )
+    working = SimpleNamespace(
+        id=uuid.uuid4(), name="Working", status="active",
+        auto_send_new_guest=False, auto_send_checkin=True,
+        content_blocks=[{"type": "text", "text": "Check-in ok"}],
+    )
+
+    class FakeResult:
+        def scalars(self):
+            return self
+
+        def __iter__(self):
+            return iter([broken, working])
+
+    class FakeDb(_SavepointDb):
+        async def scalar(self, stmt):
+            return None
+
+        async def execute(self, stmt):
+            return FakeResult()
+
+    async def fake_create_delivery(db, template, guests, created_by=None, batch_id=None, refresh=False, idempotency_key=None):
+        if template is broken:
+            raise HTTPException(503, "Smax timeout")
+        return SimpleNamespace(id=uuid.uuid4())
+
+    monkeypatch.setattr(settings, "ZALO_MESSAGES_ENABLED", True)
+    monkeypatch.setattr("app.services.zalo_messages.create_delivery", fake_create_delivery)
+    db = FakeDb()
+    deliveries = asyncio.run(enqueue_auto_send(db, guest, AUTO_SEND_CHECKIN))
+    assert len(deliveries) == 1
+    assert db.savepoints == ["rolled_back", "released"]

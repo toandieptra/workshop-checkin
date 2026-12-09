@@ -38,8 +38,8 @@ from ..schemas_public import (
     PublicSelfRegisterResult,
     PublicWorkshop,
 )
-from .guests import get_guest_qr_info, normalize_phone, self_checkin_guest, self_register_and_checkin
-from .registration_forms import get_public_registration_form, submit_registration_form
+from .guests import get_guest_qr_info, normalize_phone, self_checkin_core, self_register_core
+from .registration_forms import get_public_registration_form, submit_registration_core
 from .workshops import get_workshop_landing_page
 
 
@@ -254,12 +254,12 @@ async def create_public_checkin(
     cached = await load_idempotent_response(principal, route, idempotency_key)
     if cached:
         return cached
-    result = await self_checkin_guest(
+    guest = await self_checkin_core(
         body.guest_id,
         GuestSelfCheckinRequest(**body.model_dump(include={"workshop_slug", "phone", "actual_party_size"})),
         db,
     )
-    payload = Envelope(data=PublicCheckinResult(guest=_guest_out(result.guest))).model_dump(mode="json")
+    payload = Envelope(data=PublicCheckinResult(guest=_guest_out(guest))).model_dump(mode="json")
     await save_idempotent_response(principal, route, idempotency_key, payload)
     return payload
 
@@ -280,9 +280,9 @@ async def create_public_self_registration(
     workshop = await db.get(Workshop, workshop_id)
     if not workshop or workshop.slug != body.workshop_slug:
         raise HTTPException(404, "workshop not found")
-    result = await self_register_and_checkin(body, db)
+    guest, warning = await self_register_core(body, db)
     payload = Envelope(data=PublicSelfRegisterResult(
-        guest=_guest_out(result.guest), warning=result.warning
+        guest=_guest_out(guest), warning=warning
     )).model_dump(mode="json")
     await save_idempotent_response(principal, route, idempotency_key, payload)
     return payload
@@ -310,11 +310,11 @@ async def create_public_form_submission(
     cached = await load_idempotent_response(principal, route, idempotency_key)
     if cached:
         return cached
-    result = await submit_registration_form(token, body, request, db)
+    guest, submission, _already = await submit_registration_core(token, body, request, db)
     payload = Envelope(data=PublicRegistrationResult(
-        guest=_guest_out(result.guest),
-        submission_id=result.submission_id,
-        registration_status=result.registration_status,
+        guest=_guest_out(guest),
+        submission_id=submission.id,
+        registration_status=guest.registration_status,
     )).model_dump(mode="json")
     await save_idempotent_response(principal, route, idempotency_key, payload)
     return payload

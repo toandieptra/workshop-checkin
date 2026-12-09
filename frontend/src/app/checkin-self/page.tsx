@@ -178,7 +178,12 @@ function CheckinSelfInner() {
         setStep("register");
       }
     } catch (e: any) {
-      setErrMsg("Lỗi kết nối, vui lòng thử lại: " + (e?.message || ""));
+      // 409: workshop chưa mở / đã huỷ; 429: thao tác quá nhanh — hiện đúng thông báo của máy chủ.
+      if (e?.status === 409 || e?.status === 429) {
+        setErrMsg(String(e.message || "").replace(/^\d+:\s*/, ""));
+      } else {
+        setErrMsg("Lỗi kết nối, vui lòng thử lại: " + (e?.message || ""));
+      }
     }
   };
 

@@ -11,7 +11,7 @@ from ..auth.workshop_access import WORKSHOP_PERMISSIONS, allowed_workshop_ids, i
 from ..db import get_db
 from ..models import Guest, RegistrationForm, RegistrationFormWorkshop, RegistrationSubmission, Workshop
 from ..schemas import (
-    GuestOut,
+    PublicCheckinGuest,
     RegistrationFormCreate,
     RegistrationFormOut,
     RegistrationFormPublic,
@@ -22,6 +22,7 @@ from ..schemas import (
 )
 from ..auth.dependencies import current_user, require_permission
 from ..services.guest_provenance import normalize_guest_source, resolve_public_creator
+from ..services.public_rate_limit import client_address, hit
 from ..services.registration_confirmation import apply_registration_policy
 
 router = APIRouter(prefix="/api", tags=["registration-forms"])
@@ -257,17 +258,31 @@ async def get_public_registration_form(token: str, db: AsyncSession = Depends(ge
     )
 
 
-@router.post(
-    "/public/registration-forms/{token}/submit",
-    response_model=RegistrationSubmitResult,
-    status_code=201,
-)
-async def submit_registration_form(
+async def _existing_workshop_guest(db: AsyncSession, workshop_id: uuid.UUID, phone: str) -> Guest | None:
+    return (await db.execute(
+        select(Guest)
+        .where(
+            Guest.workshop_id == workshop_id,
+            Guest.deleted_at.is_(None),
+            Guest.phone.is_not(None),
+            func.regexp_replace(Guest.phone, r"\D", "", "g") == phone,
+        )
+        .order_by(Guest.created_at.asc())
+        .limit(1)
+        .with_for_update()
+    )).scalar_one_or_none()
+
+
+async def submit_registration_core(
     token: str,
     body: RegistrationSubmitRequest,
     request: Request,
-    db: AsyncSession = Depends(get_db),
-):
+    db: AsyncSession,
+) -> tuple[Guest, RegistrationSubmission, bool]:
+    """Ghi nhận một lượt đăng ký. Trả (guest, submission, already_registered).
+
+    SĐT đã đăng ký workshop này thì KHÔNG tạo khách trùng: lượt gửi được ghi vào
+    lịch sử submission và gắn vào khách sẵn có, thông tin khách giữ nguyên."""
     form = (await db.execute(
         select(RegistrationForm).where(RegistrationForm.token == token)
     )).scalar_one_or_none()
@@ -297,6 +312,27 @@ async def submit_registration_form(
     party_size = int(body.party_size)
     business_model = (body.business_model or "").strip() or None
     source, source_detail = normalize_guest_source(body.source, body.source_detail)
+
+    existing = await _existing_workshop_guest(db, workshop.id, phone)
+    if existing is not None:
+        submission = RegistrationSubmission(
+            form_id=form.id,
+            workshop_id=workshop.id,
+            guest_id=existing.id,
+            full_name=full_name,
+            phone=phone,
+            party_size=party_size,
+            business_model=business_model,
+            source=source,
+            source_detail=source_detail,
+            submitted_at=_now(),
+        )
+        db.add(submission)
+        await db.commit()
+        await db.refresh(existing)
+        await db.refresh(submission)
+        return existing, submission, True
+
     creator_name, creator_user_id = await resolve_public_creator(request, db)
 
     # Tạo guest (giống flow admin thêm khách)
@@ -341,9 +377,29 @@ async def submit_registration_form(
     await db.commit()
     await db.refresh(guest)
     await db.refresh(submission)
+    return guest, submission, False
 
+
+@router.post(
+    "/public/registration-forms/{token}/submit",
+    response_model=RegistrationSubmitResult,
+    status_code=201,
+)
+async def submit_registration_form(
+    token: str,
+    body: RegistrationSubmitRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    # Endpoint công khai: giới hạn theo IP và theo SĐT để chặn spam khách ảo.
+    address = client_address(request)
+    await hit("register:form:min", address, 20, 60)
+    await hit("register:form:hour", address, 300, 3600)
+    await hit("register:form:phone", _normalize_phone(body.phone or ""), 5, 600)
+    guest, submission, already = await submit_registration_core(token, body, request, db)
     return RegistrationSubmitResult(
-        guest=GuestOut.model_validate(guest),
+        guest=PublicCheckinGuest.model_validate(guest),
         submission_id=submission.id,
         registration_status=guest.registration_status,
+        already_registered=already,
     )

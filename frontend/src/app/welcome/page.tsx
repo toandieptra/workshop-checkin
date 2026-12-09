@@ -77,7 +77,7 @@ function WelcomeInner() {
 
   // WebSocket: chỉ nhận event đúng workshop hiện tại
   const wsWorkshopId = workshop?.id || "";
-  const { connected } = useWebSocket((data: any) => {
+  const { connected } = useWebSocket(wsWorkshopId, (data: any) => {
     if (data?.type === "welcome" && data.workshop_id && data.workshop_id === wsWorkshopId) {
       if (data.display_name) {
         setWelcome({ name: data.display_name, message: data.display_message || "" });

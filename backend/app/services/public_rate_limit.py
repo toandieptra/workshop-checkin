@@ -31,11 +31,18 @@ def _digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()[:32]
 
 
-async def hit(bucket: str, subject: str, limit: int, window_seconds: int) -> None:
+async def hit(bucket: str, subject: str, limit: int, window_seconds: int, *, fail_open: bool = False) -> None:
+    """Đếm một lượt gọi; vượt ``limit`` trong ``window_seconds`` thì trả 429.
+
+    ``fail_open=True`` cho luồng check-in tại sự kiện: Redis lỗi thì bỏ qua giới hạn
+    thay vì chặn khách đang xếp hàng.
+    """
     key = f"rl:{bucket}:{_digest(subject)}"
     try:
         count = int(await get_redis().eval(_INCR_SCRIPT, 1, key, window_seconds))
-    except Exception as exc:  # Redis lỗi: từ chối thay vì mở toang endpoint công khai.
+    except Exception as exc:  # Redis lỗi: mặc định từ chối thay vì mở toang endpoint công khai.
+        if fail_open:
+            return
         raise HTTPException(503, "Hệ thống đang bận, vui lòng thử lại sau ít phút.") from exc
     if count > limit:
         raise HTTPException(

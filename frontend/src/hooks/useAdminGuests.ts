@@ -555,7 +555,10 @@ export function useAdminGuests() {
         const fd = new FormData();
         fd.append("file", file);
         const data = await apiForm<any>("/workshops/" + wid + "/import", fd);
-        setActionMsg("Nhập: " + data.imported + "/" + data.total_rows + " dòng");
+        setActionMsg(
+          "Nhập: " + data.imported + "/" + data.total_rows + " dòng"
+          + (data.skipped_duplicates ? ` · bỏ qua ${data.skipped_duplicates} SĐT đã có` : ""),
+        );
         await loadGuests(wid);
       } catch (e: any) {
         setActionMsg("Lỗi nhập dữ liệu: " + (e?.message || "không rõ"));

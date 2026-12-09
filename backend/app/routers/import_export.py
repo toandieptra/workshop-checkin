@@ -65,16 +65,39 @@ async def import_guests(workshop_id: uuid.UUID, file: UploadFile = File(...), db
         reader = csv.DictReader(io.StringIO(text))
         rows = [{(k or "").strip().lower(): v for k, v in row.items()} for row in reader]
 
+    # SĐT đã có trong workshop (hoặc lặp lại trong chính file) thì bỏ qua, không tạo khách trùng.
+    existing_phones = {
+        normalize_phone(phone)
+        for phone in (await db.execute(
+            select(Guest.phone).where(
+                Guest.workshop_id == workshop_id,
+                Guest.deleted_at.is_(None),
+                Guest.phone.is_not(None),
+            )
+        )).scalars()
+    }
+    existing_phones.discard("")
+
     created = 0
     confirmed = 0
+    skipped_duplicates = 0
     for row in rows:
         full_name = (row.get("full_name") or row.get("ten") or "").strip()
         if not full_name:
             continue
+        raw_phone = row.get("phone")
+        if isinstance(raw_phone, float) and raw_phone.is_integer():  # ô số trong Excel: 909123456.0
+            raw_phone = int(raw_phone)
+        phone = normalize_phone(str(raw_phone or "")) or None
+        if phone:
+            if phone in existing_phones:
+                skipped_duplicates += 1
+                continue
+            existing_phones.add(phone)
         g = Guest(
             workshop_id=workshop_id,
             full_name=full_name,
-            phone=normalize_phone(row.get("phone")) or None,
+            phone=phone,
             email=(row.get("email") or None),
             business_model=(row.get("business_model") or row.get("mô hình kinh doanh") or row.get("mo hinh kinh doanh") or None),
             registered_at=datetime.now(timezone.utc),
@@ -98,6 +121,7 @@ async def import_guests(workshop_id: uuid.UUID, file: UploadFile = File(...), db
         "imported": created,
         "confirmed": confirmed,
         "pending": created - confirmed,
+        "skipped_duplicates": skipped_duplicates,
         "total_rows": len(rows),
     }
 

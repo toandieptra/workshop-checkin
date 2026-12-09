@@ -250,10 +250,30 @@ class GuestQrInfo(BaseModel):
     workshop_slug: str
 
 
+class PublicCheckinGuest(BaseModel):
+    """Thông tin tối thiểu trả cho trang check-in công khai (không đăng nhập).
+
+    Ai biết SĐT + slug đều gọi được, nên tuyệt đối không trả email, công ty, ghi chú,
+    SĐT, UID Zalo hay thông tin người tạo.
+    """
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    workshop_id: uuid.UUID
+    full_name: str
+    party_size: int
+    actual_party_size: int | None = None
+    checkin_status: str
+    checked_in_at: datetime | None = None
+
+
+class SelfCheckinResult(BaseModel):
+    guest: PublicCheckinGuest
+
+
 class LookupByPhoneResult(BaseModel):
     found: bool
     reason: str | None = None  # not_in_workshop | wrong_workshop | ok
-    guest: GuestOut | None = None
+    guest: PublicCheckinGuest | None = None
     workshop_name: str | None = None
     other_workshop_name: str | None = None
     other_workshop_slug: str | None = None
@@ -271,7 +291,7 @@ class SelfRegisterRequest(BaseModel):
 
 
 class SelfRegisterResult(BaseModel):
-    guest: GuestOut
+    guest: PublicCheckinGuest
     warning: str | None = None
 
 
@@ -337,9 +357,10 @@ class RegistrationSubmitRequest(BaseModel):
 
 
 class RegistrationSubmitResult(BaseModel):
-    guest: GuestOut
+    guest: PublicCheckinGuest
     submission_id: uuid.UUID
     registration_status: str
+    already_registered: bool = False
 
 
 # ===== Zalo personal-account messaging =====

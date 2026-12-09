@@ -621,6 +621,9 @@ async def zbs_webhook(
     x_zevent_signature: str | None = Header(default=None),
 ):
     """Webhook ZNS của Zalo (và định dạng phẳng cũ). Sự kiện user_received_message mang UID khách."""
+    if not settings.ZBS_OA_SECRET_KEY and not settings.ZBS_WEBHOOK_SECRET:
+        # Không có khoá nào để xác thực: từ chối thay vì để ai cũng ghi được trạng thái giao tin / UID.
+        raise HTTPException(503, "webhook secret not configured")
     raw = await request.body()
     try:
         body = json.loads(raw or b"{}")

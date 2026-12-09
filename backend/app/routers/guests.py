@@ -2,8 +2,8 @@ import re
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select, text, update
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..auth.workshop_access import WORKSHOP_PERMISSIONS, allowed_workshop_ids, is_global_workshop_admin, require_workshop_permission
@@ -13,11 +13,12 @@ from ..schemas import (
     GuestOut, GuestUpdate, GuestUpdateResult, CheckinResult,
     GuestNoteCreate, GuestNoteOut, GuestNoteUpdate,
     CheckinSelfRequest, GuestQrInfo, GuestSelfCheckinRequest, LookupByPhoneResult,
-    SelfRegisterRequest, SelfRegisterResult,
+    PublicCheckinGuest, SelfCheckinResult, SelfRegisterRequest, SelfRegisterResult,
 )
 from ..services.guest_notes import notes_summaries
 from ..services.gifts import redeemed_counts
 from ..services.zalo_uid import uids_for_guests
+from ..services.public_rate_limit import client_address, hit
 from ..services.registration_confirmation import confirm_registration
 from ..services.zbs import normalize_phone as normalize_zbs_phone, refresh_registration_recipient
 from ..redis_client import is_duplicate, mark_checked_in, clear_dedup
@@ -109,6 +110,9 @@ async def _do_checkin(
     """
     if guest.registration_status != "confirmed":
         raise HTTPException(409, "Khách đang chờ xác nhận đăng ký")
+    workshop = await db.get(Workshop, guest.workshop_id)
+    if workshop is not None and workshop.status == "cancelled":
+        raise HTTPException(409, "Workshop đã huỷ, không thể check-in")
     added = max(1, actual_party_size or guest.party_size or 1)
 
     if guest.checkin_status == "checked_in":
@@ -188,13 +192,53 @@ async def get_guest_qr_info(guest_id: uuid.UUID, db: AsyncSession = Depends(get_
     )
 
 
-@router.post("/guests/{guest_id}/self-checkin", response_model=CheckinResult)
-async def self_checkin_guest(
+# Trạng thái workshop cho phép check-in. Luồng công khai (khách tự quét QR) chặn cả
+# workshop nháp lẫn đã huỷ; nhân viên chỉ bị chặn khi workshop đã huỷ.
+PUBLIC_CHECKIN_STATUSES = {"published", "completed"}
+
+
+def _require_public_checkin_open(workshop: Workshop) -> None:
+    if workshop.status == "cancelled":
+        raise HTTPException(409, "Workshop đã huỷ, không thể check-in")
+    if workshop.status not in PUBLIC_CHECKIN_STATUSES:
+        raise HTTPException(409, "Workshop chưa mở check-in")
+
+
+async def _public_limit(request: Request | None, bucket: str, per_minute: int, per_hour: int) -> None:
+    """Giới hạn theo IP cho luồng check-in công khai. Nhiều khách có thể dùng chung Wi-Fi
+    tại sự kiện nên ngưỡng rộng; Redis lỗi thì bỏ qua để không chặn khách đang xếp hàng."""
+    if request is None:  # gọi nội bộ từ Public API (đã có rate limit theo API key)
+        return
+    address = client_address(request)
+    await hit(f"{bucket}:min", address, per_minute, 60, fail_open=True)
+    await hit(f"{bucket}:hour", address, per_hour, 3600, fail_open=True)
+
+
+async def _find_workshop_guest_by_phone(db: AsyncSession, workshop_id: uuid.UUID, phone: str) -> Guest | None:
+    norm = normalize_phone(phone)
+    if not norm:
+        return None
+    return (await db.execute(
+        select(Guest)
+        .where(
+            Guest.workshop_id == workshop_id,
+            Guest.deleted_at.is_(None),
+            Guest.phone.is_not(None),
+            func.regexp_replace(Guest.phone, r"\D", "", "g") == norm,
+        )
+        .order_by(Guest.created_at.desc())
+        .limit(1)
+    )).scalar_one_or_none()
+
+
+async def self_checkin_core(
     guest_id: uuid.UUID,
     body: GuestSelfCheckinRequest,
-    db: AsyncSession = Depends(get_db),
-):
-    """Check-in sau khi khách đã tra cứu bằng SĐT tại QR chung workshop."""
+    db: AsyncSession,
+) -> Guest:
+    """Check-in sau khi khách đã tra cứu bằng SĐT tại QR chung workshop.
+
+    Dùng chung cho endpoint công khai và Public API (Public API trả đủ trường qua scope riêng)."""
     row = (await db.execute(
         select(Guest, Workshop)
         .join(Workshop, Workshop.id == Guest.workshop_id)
@@ -206,12 +250,26 @@ async def self_checkin_guest(
     guest, workshop = row
     if workshop.slug != body.workshop_slug or normalize_phone(guest.phone or "") != normalize_phone(body.phone):
         raise HTTPException(403, "guest verification failed")
-    actual = body.actual_party_size
-    guest = await _do_checkin(db, guest, actual, method="self_qr")
-    return CheckinResult(guest=GuestOut.model_validate(guest))
+    _require_public_checkin_open(workshop)
+    return await _do_checkin(db, guest, body.actual_party_size, method="self_qr")
+
+
+@router.post("/guests/{guest_id}/self-checkin", response_model=SelfCheckinResult)
+async def self_checkin_guest(
+    guest_id: uuid.UUID,
+    body: GuestSelfCheckinRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    await _public_limit(request, "checkin:self", 60, 1000)
+    await hit("checkin:self:guest", str(guest_id), 10, 600, fail_open=True)
+    guest = await self_checkin_core(guest_id, body, db)
+    return SelfCheckinResult(guest=PublicCheckinGuest.model_validate(guest))
+
 
 @router.get("/guests/lookup-by-phone", response_model=LookupByPhoneResult)
 async def lookup_by_phone(
+    request: Request,
     phone: str = Query(..., min_length=3),
     workshop_slug: str = Query(...),
     db: AsyncSession = Depends(get_db),
@@ -222,32 +280,34 @@ async def lookup_by_phone(
       - found=true: khách thuộc workshop đó
       - found=false, reason="not_in_workshop": SĐT không có trong workshop này
       - found=false, reason="wrong_workshop": SĐT có nhưng thuộc workshop khác
+
+    Endpoint công khai: chỉ trả ``PublicCheckinGuest`` (không email/công ty/ghi chú…).
     """
+    await _public_limit(request, "checkin:lookup", 60, 1000)
     norm = normalize_phone(phone)
     if not norm:
         raise HTTPException(400, "Số điện thoại không hợp lệ")
+    await hit("checkin:lookup:phone", norm, 20, 600, fail_open=True)
 
     workshop = (await db.execute(
         select(Workshop).where(Workshop.slug == workshop_slug)
     )).scalar_one_or_none()
     if not workshop:
         raise HTTPException(404, "Workshop không tồn tại")
+    _require_public_checkin_open(workshop)
 
     # Tìm khách có phone khớp (normalized) trong TẤT CẢ workshop, không phải bó hẹp.
-    rows = (await db.execute(text("""
-        SELECT id, workshop_id, full_name, phone, party_size,
-               checkin_status, actual_party_size,
-               email, company, business_model, role_title, guest_type,
-               note, checked_in_at, registered_at, created_at,
-               local_updated_at
-        FROM guests
-        WHERE deleted_at IS NULL
-          AND phone IS NOT NULL
-          AND regexp_replace(coalesce(phone, ''), '\\D', '', 'g') = :norm
-        -- Cùng một SĐT có thể đăng ký nhiều workshop: ưu tiên bản ghi của workshop đang check-in.
-        ORDER BY (workshop_id = :workshop_id) DESC, created_at DESC
-        LIMIT 1
-    """), {"norm": norm, "workshop_id": workshop.id})).first()
+    # Cùng một SĐT có thể đăng ký nhiều workshop: ưu tiên bản ghi của workshop đang check-in.
+    rows = (await db.execute(
+        select(Guest.id, Guest.workshop_id)
+        .where(
+            Guest.deleted_at.is_(None),
+            Guest.phone.is_not(None),
+            func.regexp_replace(Guest.phone, r"\D", "", "g") == norm,
+        )
+        .order_by((Guest.workshop_id == workshop.id).desc(), Guest.created_at.desc())
+        .limit(1)
+    )).first()
 
     if not rows:
         return LookupByPhoneResult(
@@ -271,30 +331,32 @@ async def lookup_by_phone(
         reason="ok",
         workshop_name=workshop.name,
         registered_party_size=guest.party_size,
-        guest=GuestOut.model_validate(guest),
+        guest=PublicCheckinGuest.model_validate(guest),
     )
 
 
-@router.post("/guests/self-register-and-checkin", response_model=SelfRegisterResult)
-async def self_register_and_checkin(
-    body: SelfRegisterRequest,
-    db: AsyncSession = Depends(get_db),
-):
-    """Khách không có trong DS đăng ký — cho phép đăng ký nhanh + check-in luôn."""
+async def self_register_core(body: SelfRegisterRequest, db: AsyncSession) -> tuple[Guest, str]:
+    """Khách không có trong DS đăng ký — đăng ký nhanh + check-in luôn.
+
+    Dùng chung cho endpoint công khai và Public API."""
     workshop = (await db.execute(
         select(Workshop).where(Workshop.slug == body.workshop_slug)
     )).scalar_one_or_none()
     if not workshop:
         raise HTTPException(404, "Workshop không tồn tại")
+    _require_public_checkin_open(workshop)
 
     if not body.full_name.strip():
         raise HTTPException(400, "Vui lòng nhập họ tên")
+    phone = normalize_zbs_phone(body.phone) or None
+    if phone and await _find_workshop_guest_by_phone(db, workshop.id, phone):
+        raise HTTPException(409, "Số điện thoại này đã đăng ký workshop — vui lòng check-in bằng số điện thoại")
     actual = max(1, body.actual_party_size)
 
     guest = Guest(
         workshop_id=workshop.id,
         full_name=body.full_name.strip(),
-        phone=normalize_zbs_phone(body.phone) or None,
+        phone=phone,
         email=body.email or None,
         company=body.company or None,
         business_model=body.business_model or None,
@@ -332,10 +394,18 @@ async def self_register_and_checkin(
     await mark_checked_in(workshop.id, guest.id)
     await _broadcast_welcome(db, workshop.id, guest)
 
-    return SelfRegisterResult(
-        guest=GuestOut.model_validate(guest),
-        warning="Đăng ký tại sự kiện đã được xác nhận và Check-in thành công.",
-    )
+    return guest, "Đăng ký tại sự kiện đã được xác nhận và Check-in thành công."
+
+
+@router.post("/guests/self-register-and-checkin", response_model=SelfRegisterResult)
+async def self_register_and_checkin(
+    body: SelfRegisterRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    await _public_limit(request, "checkin:register", 20, 300)
+    guest, warning = await self_register_core(body, db)
+    return SelfRegisterResult(guest=PublicCheckinGuest.model_validate(guest), warning=warning)
 
 
 # =================================================================
