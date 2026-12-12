@@ -7,6 +7,7 @@ import {
   ChevronUpIcon,
   DocumentTextIcon,
   PhotoIcon,
+  QrCodeIcon,
   TrashIcon,
   VideoCameraIcon,
 } from "@heroicons/react/24/outline";
@@ -226,7 +227,9 @@ export default function BlockEditor({
     text: DocumentTextIcon,
     image: PhotoIcon,
     video: VideoCameraIcon,
+    checkin_qr: QrCodeIcon,
   };
+  const hasCheckinQr = blocks.some((block) => block.type === "checkin_qr");
 
   return (
     <div>
@@ -387,6 +390,30 @@ export default function BlockEditor({
                   </div>
                 )}
               </div>
+            ) : block.type === "checkin_qr" ? (
+              <div className="space-y-2">
+                <div className="flex items-start gap-3 rounded-md bg-brand/5 p-3">
+                  <QrCodeIcon className="mt-0.5 h-8 w-8 shrink-0 text-brand-teal" aria-hidden />
+                  <p className="text-xs leading-5 text-text-secondary">
+                    Khi gửi, <strong className="text-ink">mỗi khách nhận một ảnh QR riêng</strong>.
+                    Khách đưa mã này tại quầy, nhân viên dùng nút <strong className="text-ink">Quét QR</strong> ở
+                    trang Khách mời để check-in. QR chỉ check-in được khi đăng ký của khách đã được xác nhận.
+                  </p>
+                </div>
+                <label className="block text-xs font-semibold text-text-secondary">
+                  Chú thích gửi kèm ảnh (không bắt buộc)
+                  <textarea
+                    value={block.caption || ""}
+                    onChange={(event) =>
+                      patch(block.id, { caption: event.target.value })
+                    }
+                    rows={2}
+                    maxLength={2000}
+                    placeholder="Vd: Mã QR check-in của {{full_name}} - vui lòng không chia sẻ."
+                    className="mt-1 w-full rounded-md border border-line p-3 text-sm font-normal outline-none focus:border-brand"
+                  />
+                </label>
+              </div>
             ) : (
               <div className="space-y-3">
                 {block.type === "image" ? (
@@ -543,14 +570,18 @@ export default function BlockEditor({
           </article>
         ))}
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        {(["text", "image", "video"] as ZaloMessageBlockType[]).map((type) => {
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {(["text", "image", "video", "checkin_qr"] as ZaloMessageBlockType[]).map((type) => {
           const Icon = addBlockIcons[type];
           return (
             <button
               key={type}
               type="button"
-              disabled={type !== "text" && mediaCount(blocks) >= MAX_MEDIA_COUNT}
+              disabled={
+                (type !== "text" && mediaCount(blocks) >= MAX_MEDIA_COUNT) ||
+                (type === "checkin_qr" && hasCheckinQr)
+              }
+              title={type === "checkin_qr" && hasCheckinQr ? "Mỗi mẫu tin chỉ có một QR check-in" : undefined}
               onClick={() => onChange([...blocks, emptyBlock(type)])}
               className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md border border-dashed border-brand px-2 text-xs font-semibold text-brand-link transition hover:bg-brand/5 disabled:opacity-40"
             >

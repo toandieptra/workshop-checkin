@@ -2,6 +2,7 @@
 
 import { PlayIcon } from "@heroicons/react/24/solid";
 import type { ZaloMessageBlock, ZaloMessageTemplateInput } from "@/types/zalo-message";
+import QRCode from "react-qr-code";
 import AlbumGrid from "./AlbumGrid";
 
 export default function ZaloPreview({
@@ -38,6 +39,18 @@ export default function ZaloPreview({
             )}
             {block.type === "image" && (
               <AlbumGrid block={block as ZaloMessageBlock} />
+            )}
+            {block.type === "checkin_qr" && (
+              <div className="p-3 text-center">
+                <div className="mx-auto inline-block rounded-lg bg-white p-2 ring-1 ring-line">
+                  <QRCode value="WORKSHOP_CHECKIN:v1:mau-xem-truoc" size={132} fgColor="#0D3B42" />
+                </div>
+                {block.caption?.trim() && (
+                  <div className="mt-2 whitespace-pre-wrap break-words text-left text-sm text-ink">
+                    {block.caption}
+                  </div>
+                )}
+              </div>
             )}
             {block.type === "video" && (
               <div className="relative grid min-h-36 place-items-center bg-[#173b42]">

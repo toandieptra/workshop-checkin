@@ -26,6 +26,9 @@ async def confirm_registration(
     guest.confirmed_by = confirmed_by
     guest.local_updated_at = _now()
     await enqueue_registration(db, guest)
+    # Mẫu tin Zalo bật "tự gửi khi xác nhận đăng ký" (vd. tin xác nhận kèm QR check-in).
+    from .zalo_messages import enqueue_auto_send_confirmed
+    await enqueue_auto_send_confirmed(db, guest)
     return True
 
 

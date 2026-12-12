@@ -40,6 +40,7 @@ export default function TemplateEditor({
           description: template.description || "",
           status: template.status,
           auto_send_new_guest: template.auto_send_new_guest,
+          auto_send_confirmed: template.auto_send_confirmed,
           auto_send_checkin: template.auto_send_checkin,
           blocks: template.blocks.map((block) => ({
             ...block,
@@ -51,6 +52,7 @@ export default function TemplateEditor({
           description: "",
           status: "draft",
           auto_send_new_guest: false,
+          auto_send_confirmed: false,
           auto_send_checkin: false,
           blocks: [emptyBlock("text")],
         },
@@ -63,7 +65,9 @@ export default function TemplateEditor({
     draft.blocks.every((block) =>
       block.type === "text"
         ? block.text?.trim()
-        : block.type === "video"
+        : block.type === "checkin_qr"
+          ? true
+          : block.type === "video"
           ? block.url?.trim() && block.thumbnail_url?.trim()
           : albumImages(block as ZaloMessageBlock).some((image) =>
               image.url.trim(),

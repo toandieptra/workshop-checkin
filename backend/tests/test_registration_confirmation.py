@@ -25,7 +25,8 @@ class RegistrationConfirmationTests(unittest.TestCase):
         user_id = uuid.uuid4()
         enqueue = AsyncMock()
 
-        with patch("app.services.registration_confirmation.enqueue_registration", enqueue):
+        with patch("app.services.registration_confirmation.enqueue_registration", enqueue), \
+             patch("app.services.zalo_messages.enqueue_auto_send_confirmed", AsyncMock()):
             first = asyncio.run(confirm_registration(None, guest, confirmed_by=user_id))
             second = asyncio.run(confirm_registration(None, guest, confirmed_by=user_id))
 
@@ -35,3 +36,13 @@ class RegistrationConfirmationTests(unittest.TestCase):
         self.assertIsNotNone(guest.confirmed_at)
         self.assertEqual(guest.confirmed_by, user_id)
         enqueue.assert_awaited_once()
+
+
+def test_confirmation_triggers_zalo_auto_send_on_confirm():
+    guest = Guest(full_name="Khach", registration_status="pending")
+    zalo = AsyncMock()
+    with patch("app.services.registration_confirmation.enqueue_registration", AsyncMock()), \
+         patch("app.services.zalo_messages.enqueue_auto_send_confirmed", zalo):
+        asyncio.run(confirm_registration(None, guest))
+        asyncio.run(confirm_registration(None, guest))  # đã xác nhận: không gửi lại
+    zalo.assert_awaited_once()

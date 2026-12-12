@@ -164,7 +164,7 @@ export default function ZaloMessageSettingsPanel() {
 
   const toggleAutoSend = async (
     template: ZaloMessageTemplate,
-    field: "auto_send_new_guest" | "auto_send_checkin",
+    field: AutoSendField,
     value: boolean,
   ) => {
     const busyKey = `${template.id}:${field}`;
@@ -182,23 +182,17 @@ export default function ZaloMessageSettingsPanel() {
         name: template.name,
         description: template.description || "",
         status: template.status,
-        auto_send_new_guest:
-          field === "auto_send_new_guest" ? value : template.auto_send_new_guest,
-        auto_send_checkin:
-          field === "auto_send_checkin" ? value : template.auto_send_checkin,
+        auto_send_new_guest: template.auto_send_new_guest,
+        auto_send_confirmed: template.auto_send_confirmed,
+        auto_send_checkin: template.auto_send_checkin,
+        [field]: value,
         blocks: template.blocks,
       });
       setTemplates((current) =>
         current.map((item) => (item.id === template.id ? updated : item)),
       );
       setMessage(
-        field === "auto_send_new_guest"
-          ? value
-            ? "Đã bật tự gửi khi guest mới."
-            : "Đã tắt tự gửi khi guest mới."
-          : value
-            ? "Đã bật tự gửi khi check-in."
-            : "Đã tắt tự gửi khi check-in.",
+        `${value ? "Đã bật" : "Đã tắt"} tự gửi ${AUTO_SEND_LABELS[field]}.`,
       );
     } catch (autoError) {
       setTemplates(previous);
@@ -362,13 +356,14 @@ export default function ZaloMessageSettingsPanel() {
           </div>
         </div>
         <div className="admin-table-scroll lg:min-h-0 lg:max-h-none lg:flex-1">
-          <table className="w-full min-w-[960px] text-sm">
+          <table className="w-full min-w-[1080px] text-sm">
             <thead className="bg-surface-muted text-left text-xs text-muted">
               <tr>
                 <th className="px-4 py-3">Tên mẫu tin</th>
                 <th className="px-4 py-3">Nội dung</th>
                 <th className="px-4 py-3 text-center">Trạng thái</th>
                 <th className="px-4 py-3">Đăng ký</th>
+                <th className="px-4 py-3" title="Tự gửi khi đăng ký của khách được xác nhận">Xác nhận ĐK</th>
                 <th className="px-4 py-3">Check-in</th>
                 <th className="px-4 py-3">Cập nhật</th>
                 <th className="px-4 py-3 text-right">Thao tác</th>
@@ -378,7 +373,7 @@ export default function ZaloMessageSettingsPanel() {
               {loading
                 ? [1, 2, 3, 4].map((row) => (
                     <tr key={row}>
-                      {[1, 2, 3, 4, 5, 6, 7].map((cell) => (
+                      {[1, 2, 3, 4, 5, 6, 7, 8].map((cell) => (
                         <td key={cell} className="px-4 py-4">
                           <div className="h-4 animate-pulse rounded bg-surface-muted" />
                         </td>
@@ -411,6 +406,7 @@ export default function ZaloMessageSettingsPanel() {
                           {template.blocks.length} block · {counts.text || 0}{" "}
                           text · {counts.image || 0} ảnh · {counts.video || 0}{" "}
                           video
+                          {counts.checkin_qr ? " · QR check-in" : ""}
                         </td>
                         <td className="px-4 py-3 text-center">
                           <span
@@ -420,6 +416,7 @@ export default function ZaloMessageSettingsPanel() {
                           </span>
                           {template.status !== "active" &&
                             (template.auto_send_new_guest ||
+                              template.auto_send_confirmed ||
                               template.auto_send_checkin) && (
                               <div className="mt-1 text-xs text-amber-700">
                                 Chỉ gửi khi mẫu active
@@ -427,73 +424,31 @@ export default function ZaloMessageSettingsPanel() {
                             )}
                         </td>
                         <td className="px-4 py-3">
-                          <label
-                            className={`relative inline-flex items-center gap-2 ${canEdit ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}
-                          >
-                            <input
-                              type="checkbox"
-                              className="peer sr-only"
-                              checked={template.auto_send_new_guest}
-                              disabled={
-                                !canEdit ||
-                                autoBusy ===
-                                  `${template.id}:auto_send_new_guest`
-                              }
-                              onChange={(event) =>
-                                void toggleAutoSend(
-                                  template,
-                                  "auto_send_new_guest",
-                                  event.target.checked,
-                                )
-                              }
-                              aria-label={`Tự gửi khi guest mới — ${template.name}`}
-                            />
-                            <span
-                              className={`relative h-5 w-9 shrink-0 rounded-full transition ${template.auto_send_new_guest ? "bg-brand" : "bg-[#cbd9db]"}`}
-                              aria-hidden
-                            >
-                              <span
-                                className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-all ${template.auto_send_new_guest ? "left-[18px]" : "left-0.5"}`}
-                              />
-                            </span>
-                            <span className="text-xs text-text-secondary">
-                              Tự gửi
-                            </span>
-                          </label>
+                          <AutoSendSwitch
+                            checked={template.auto_send_new_guest}
+                            disabled={!canEdit || autoBusy === `${template.id}:auto_send_new_guest`}
+                            canEdit={canEdit}
+                            label={`Tự gửi ${AUTO_SEND_LABELS.auto_send_new_guest} — ${template.name}`}
+                            onChange={(value) => void toggleAutoSend(template, "auto_send_new_guest", value)}
+                          />
                         </td>
                         <td className="px-4 py-3">
-                          <label
-                            className={`relative inline-flex items-center gap-2 ${canEdit ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}
-                          >
-                            <input
-                              type="checkbox"
-                              className="peer sr-only"
-                              checked={template.auto_send_checkin}
-                              disabled={
-                                !canEdit ||
-                                autoBusy === `${template.id}:auto_send_checkin`
-                              }
-                              onChange={(event) =>
-                                void toggleAutoSend(
-                                  template,
-                                  "auto_send_checkin",
-                                  event.target.checked,
-                                )
-                              }
-                              aria-label={`Tự gửi khi check-in — ${template.name}`}
-                            />
-                            <span
-                              className={`relative h-5 w-9 shrink-0 rounded-full transition ${template.auto_send_checkin ? "bg-brand" : "bg-[#cbd9db]"}`}
-                              aria-hidden
-                            >
-                              <span
-                                className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-all ${template.auto_send_checkin ? "left-[18px]" : "left-0.5"}`}
-                              />
-                            </span>
-                            <span className="text-xs text-text-secondary">
-                              Tự gửi
-                            </span>
-                          </label>
+                          <AutoSendSwitch
+                            checked={template.auto_send_confirmed}
+                            disabled={!canEdit || autoBusy === `${template.id}:auto_send_confirmed`}
+                            canEdit={canEdit}
+                            label={`Tự gửi ${AUTO_SEND_LABELS.auto_send_confirmed} — ${template.name}`}
+                            onChange={(value) => void toggleAutoSend(template, "auto_send_confirmed", value)}
+                          />
+                        </td>
+                        <td className="px-4 py-3">
+                          <AutoSendSwitch
+                            checked={template.auto_send_checkin}
+                            disabled={!canEdit || autoBusy === `${template.id}:auto_send_checkin`}
+                            canEdit={canEdit}
+                            label={`Tự gửi ${AUTO_SEND_LABELS.auto_send_checkin} — ${template.name}`}
+                            onChange={(value) => void toggleAutoSend(template, "auto_send_checkin", value)}
+                          />
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-muted">
                           {formatDateTime(template.updated_at)}
@@ -579,5 +534,51 @@ export default function ZaloMessageSettingsPanel() {
         />
       )}
     </div>
+  );
+}
+
+type AutoSendField = "auto_send_new_guest" | "auto_send_confirmed" | "auto_send_checkin";
+
+const AUTO_SEND_LABELS: Record<AutoSendField, string> = {
+  auto_send_new_guest: "khi có khách đăng ký mới",
+  auto_send_confirmed: "khi xác nhận đăng ký",
+  auto_send_checkin: "khi check-in",
+};
+
+function AutoSendSwitch({
+  checked,
+  disabled,
+  canEdit,
+  label,
+  onChange,
+}: {
+  checked: boolean;
+  disabled: boolean;
+  canEdit: boolean;
+  label: string;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <label
+      className={`relative inline-flex items-center gap-2 ${canEdit ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}
+    >
+      <input
+        type="checkbox"
+        className="peer sr-only"
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+        aria-label={label}
+      />
+      <span
+        className={`relative h-5 w-9 shrink-0 rounded-full transition ${checked ? "bg-brand" : "bg-[#cbd9db]"}`}
+        aria-hidden
+      >
+        <span
+          className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-all ${checked ? "left-[18px]" : "left-0.5"}`}
+        />
+      </span>
+      <span className="text-xs text-text-secondary">Tự gửi</span>
+    </label>
   );
 }

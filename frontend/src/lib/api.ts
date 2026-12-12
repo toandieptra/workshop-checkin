@@ -688,8 +688,12 @@ function normalizeZaloTemplate(template: ZaloTemplateApi): ZaloMessageTemplate {
   return {
     ...template,
     auto_send_new_guest: Boolean(template.auto_send_new_guest),
+    auto_send_confirmed: Boolean(template.auto_send_confirmed),
     auto_send_checkin: Boolean(template.auto_send_checkin),
     blocks: template.content_blocks.map((block, blockIndex) => {
+      if (block.type === "checkin_qr") {
+        return { id: String(block.id || blockIndex), type: "checkin_qr" as const, caption: String(block.caption || "") };
+      }
       if (block.type === "image_album") {
         return {
           id: String(block.id || blockIndex),
@@ -724,8 +728,11 @@ function zaloTemplatePayload(body: ZaloMessageTemplateInput) {
     description: body.description || null,
     status: body.status,
     auto_send_new_guest: Boolean(body.auto_send_new_guest),
+    auto_send_confirmed: Boolean(body.auto_send_confirmed),
     auto_send_checkin: Boolean(body.auto_send_checkin),
-    content_blocks: body.blocks.map((block) => block.type === "image"
+    content_blocks: body.blocks.map((block) => block.type === "checkin_qr"
+      ? { type: "checkin_qr", caption: block.caption?.trim() || undefined }
+      : block.type === "image"
       ? { type: "image_album", images: (block.images?.length ? block.images : block.url ? [{ id: block.id, url: block.url }] : []).map((image) => ({ url: image.url })) }
       : block.type === "text"
         ? { type: "text", text: block.text }

@@ -1,4 +1,5 @@
-export type ZaloMessageBlockType = "text" | "image" | "video";
+/** checkin_qr: khi gửi, mỗi khách nhận ảnh QR check-in riêng (nhân viên quét để check-in). */
+export type ZaloMessageBlockType = "text" | "image" | "video" | "checkin_qr";
 export type ZaloMessageTemplateStatus = "draft" | "active" | "archived";
 
 export interface ZaloMessageImage {
@@ -14,6 +15,8 @@ export interface ZaloMessageBlock {
   /** Legacy single-image templates may still expose url. */
   url?: string;
   thumbnail_url?: string;
+  /** Chú thích gửi kèm ảnh QR check-in (có thể dùng biến). */
+  caption?: string;
 }
 
 export interface ZaloTemplateVariable {
@@ -29,6 +32,7 @@ export interface ZaloMessageTemplate {
   description?: string | null;
   status: ZaloMessageTemplateStatus;
   auto_send_new_guest: boolean;
+  auto_send_confirmed: boolean;
   auto_send_checkin: boolean;
   blocks: ZaloMessageBlock[];
   created_at: string;
@@ -45,6 +49,7 @@ export interface ZaloMessageTemplateInput {
   description?: string;
   status: ZaloMessageTemplateStatus;
   auto_send_new_guest?: boolean;
+  auto_send_confirmed?: boolean;
   auto_send_checkin?: boolean;
   blocks: Array<Omit<ZaloMessageBlock, "id"> & { id?: string }>;
 }

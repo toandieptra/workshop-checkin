@@ -31,6 +31,7 @@ function Preview({ blocks }: { blocks: ZaloMessageBlock[] }) {
       {block.type === "text" && <div className="whitespace-pre-wrap break-words px-3 py-2 text-sm text-ink">{block.text || "Nội dung văn bản..."}</div>}
       {block.type === "image" && <Album block={block} />}
       {block.type === "video" && <div className="grid min-h-24 place-items-center bg-[#173b42] text-2xl text-white">▶</div>}
+      {block.type === "checkin_qr" && <div className="px-3 py-2 text-sm text-ink"><div className="text-xs font-semibold uppercase tracking-wide text-muted">Ảnh QR check-in riêng của khách</div>{block.caption && <div className="mt-1 whitespace-pre-wrap break-words">{block.caption}</div>}</div>}
     </div>)}
   </div>;
 }
@@ -52,6 +53,7 @@ function snapshotBlocks(blocks: Array<Record<string, unknown>>): ZaloMessageBloc
       text: typeof block.text === "string" ? block.text : undefined,
       ...(block.type === "image" && typeof block.url === "string" ? { images: [{ id: String(block.id || `${index}-0`), url: block.url }] } : { url: typeof block.url === "string" ? block.url : undefined }),
       thumbnail_url: typeof block.thumbnail_url === "string" ? block.thumbnail_url : undefined,
+      caption: typeof block.caption === "string" ? block.caption : undefined,
     });
   });
   return result;

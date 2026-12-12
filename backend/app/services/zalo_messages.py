@@ -27,7 +27,10 @@ from .zalo_sender import Sender, current_sender
 
 log = logging.getLogger("zalo_messages")
 VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
-BLOCK_TYPES = {"text", "image", "image_album", "video"}
+BLOCK_TYPES = {"text", "image", "image_album", "video", "checkin_qr"}
+# Block "checkin_qr": khi gửi, mỗi khách nhận một ảnh QR riêng mang đúng nội dung mà máy quét
+# của nhân viên (GuestQrScanner) đọc: WORKSHOP_CHECKIN:v1:<workshop_id>:<guest_id>.
+CHECKIN_QR_PREFIX = "WORKSHOP_CHECKIN:v1"
 TEMPLATE_VARIABLES = {
     "guest": [
         "full_name", "phone", "email", "company", "role_title", "business_model",
@@ -88,7 +91,7 @@ def validate_blocks(blocks: list[dict]) -> list[dict]:
 
     for block in blocks:
         if not isinstance(block, dict) or block.get("type") not in BLOCK_TYPES:
-            raise ValueError("block type phải là text, image hoặc video")
+            raise ValueError("block type phải là text, image, video hoặc checkin_qr")
         kind = block["type"]
         value = dict(block)
         if kind == "text":
@@ -99,6 +102,19 @@ def validate_blocks(blocks: list[dict]) -> list[dict]:
                 raise ValueError("text block tối đa 2000 ký tự")
             validate_template_text(str(value["text"]))
             normalized.append(value)
+        elif kind == "checkin_qr":
+            flush_images()
+            if any(item.get("type") == "checkin_qr" for item in normalized):
+                raise ValueError("mỗi mẫu tin chỉ có một block QR check-in")
+            caption = str(value.get("caption") or "").strip()
+            qr_block: dict = {"type": "checkin_qr"}
+            if caption:
+                if len(caption) > 2000:
+                    raise ValueError("chú thích QR tối đa 2000 ký tự")
+                validate_template_text(caption)
+                qr_block["caption"] = caption
+            normalized.append(qr_block)
+            media_count += 1
         elif kind in {"image", "image_album"}:
             images = [value] if kind == "image" else value.get("images")
             if not isinstance(images, list) or not images:
@@ -150,10 +166,34 @@ def render_template_text(text: str, values: dict[str, str]) -> str:
     return rendered
 
 
-def render_block(block: dict, values: dict[str, str]) -> dict:
+def checkin_qr_payload(workshop_id, guest_id) -> str:
+    return f"{CHECKIN_QR_PREFIX}:{workshop_id}:{guest_id}"
+
+
+def write_checkin_qr_image(guest: Guest) -> str:
+    """Vẽ QR check-in của khách thành PNG trong /uploads, trả URL /uploads/... .
+
+    Tên file ngẫu nhiên (uuid4) nên không đoán được đường dẫn QR của khách khác."""
+    import segno
+
+    qr = segno.make(checkin_qr_payload(guest.workshop_id, guest.id), error="m")
+    path, url = local_upload_path("checkin-qr", "qr.png")
+    qr.save(str(path), kind="png", scale=12, border=4, dark="#0D3B42", light="#FFFFFF")
+    return url
+
+
+def render_block(block: dict, values: dict[str, str], guest: Guest | None = None) -> dict:
     rendered = dict(block)
     if rendered.get("type") == "text":
         rendered["text"] = render_template_text(str(rendered.get("text") or ""), values)
+    elif rendered.get("type") == "checkin_qr":
+        if guest is None:
+            raise ValueError("block QR check-in cần thông tin khách")
+        # Gửi như một album 1 ảnh: cả Smax lẫn bridge đã hỗ trợ sẵn, kèm chú thích nếu có.
+        album: dict = {"type": "image_album", "images": [{"url": write_checkin_qr_image(guest)}], "checkin_qr": True}
+        if rendered.get("caption"):
+            album["caption"] = render_template_text(str(rendered["caption"]), values)
+        return album
     return rendered
 
 
@@ -530,7 +570,7 @@ async def create_delivery(db: AsyncSession, template: ZaloTemplate, guests: list
                 delivery_id=delivery.id, guest_id=guest.id,
                 recipient_id=mapping.recipient_id, recipient_name=mapping.recipient_name,
                 phone=guest.phone, block_position=position,
-                block_payload=render_block(block, template_variables(guest, workshops.get(guest.workshop_id))),
+                block_payload=render_block(block, template_variables(guest, workshops.get(guest.workshop_id)), guest),
                 quota_cost=1,
             ))
     await db.flush()
@@ -538,6 +578,7 @@ async def create_delivery(db: AsyncSession, template: ZaloTemplate, guests: list
 
 
 AUTO_SEND_NEW_GUEST = "auto_send_new_guest"
+AUTO_SEND_CONFIRMED = "auto_send_confirmed"
 AUTO_SEND_CHECKIN = "auto_send_checkin"
 
 
@@ -551,7 +592,7 @@ async def _already_auto_sent(db: AsyncSession, template_id, guest_id, event_type
 async def enqueue_auto_send(db: AsyncSession, guest: Guest, event_type: str) -> list[ZaloDelivery]:
     if not settings.ZALO_MESSAGES_ENABLED:
         return []
-    if event_type not in {AUTO_SEND_NEW_GUEST, AUTO_SEND_CHECKIN}:
+    if event_type not in {AUTO_SEND_NEW_GUEST, AUTO_SEND_CONFIRMED, AUTO_SEND_CHECKIN}:
         raise ValueError("event_type auto-send không hợp lệ")
     flag = event_type
     templates = list((await db.execute(select(ZaloTemplate).where(
@@ -581,6 +622,11 @@ async def enqueue_auto_send(db: AsyncSession, guest: Guest, event_type: str) -> 
 
 async def enqueue_auto_send_new_guest(db: AsyncSession, guest: Guest) -> list[ZaloDelivery]:
     return await enqueue_auto_send(db, guest, AUTO_SEND_NEW_GUEST)
+
+
+async def enqueue_auto_send_confirmed(db: AsyncSession, guest: Guest) -> list[ZaloDelivery]:
+    """Tự gửi khi đăng ký được xác nhận (tự động hoặc nhân viên bấm xác nhận)."""
+    return await enqueue_auto_send(db, guest, AUTO_SEND_CONFIRMED)
 
 
 async def enqueue_auto_send_checkin(db: AsyncSession, guest: Guest) -> list[ZaloDelivery]:

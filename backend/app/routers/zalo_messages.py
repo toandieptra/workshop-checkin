@@ -183,6 +183,7 @@ async def clone_template(template_id: uuid.UUID, user=Depends(require_any_permis
         content_blocks=source.content_blocks,
         status="draft",
         auto_send_new_guest=False,
+        auto_send_confirmed=False,
         auto_send_checkin=False,
         created_by=user.id,
     )

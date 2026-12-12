@@ -140,6 +140,9 @@ echo "[4/5] Recreate containers"
 "$DOCKER_BIN" compose -p "$COMPOSE_PROJECT" exec -T postgres \
   sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < migrations/052_survey_structure_templates.sql
+"$DOCKER_BIN" compose -p "$COMPOSE_PROJECT" exec -T postgres \
+  sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < migrations/053_zalo_confirmed_auto_send_checkin_qr.sql
 
 # Backend được dựng lại trước khi migration chạy và có thể đã thoát vì thiếu cột mới;
 # khởi động lại để nó đọc schema sau migration.

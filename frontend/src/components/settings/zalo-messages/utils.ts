@@ -20,7 +20,7 @@ export function emptyBlock(type: ZaloMessageBlockType): ZaloMessageBlock {
   return {
     id: blockId(),
     type,
-    ...(type === "text" ? { text: "" } : type === "image" ? { images: [] } : { url: "" }),
+    ...(type === "text" ? { text: "" } : type === "image" ? { images: [] } : type === "checkin_qr" ? { caption: "" } : { url: "" }),
   };
 }
 
@@ -36,7 +36,7 @@ export function mediaCount(blocks: ZaloMessageBlock[]) {
   return blocks.reduce(
     (count, block) =>
       count +
-      (block.type === "image" ? albumImages(block).length : block.type === "video" ? 1 : 0),
+      (block.type === "image" ? albumImages(block).length : block.type === "video" || block.type === "checkin_qr" ? 1 : 0),
     0,
   );
 }
@@ -44,5 +44,6 @@ export function mediaCount(blocks: ZaloMessageBlock[]) {
 export function blockTypeLabel(type: ZaloMessageBlockType): string {
   if (type === "text") return "Văn bản";
   if (type === "image") return "Hình ảnh";
+  if (type === "checkin_qr") return "QR check-in";
   return "Video";
 }

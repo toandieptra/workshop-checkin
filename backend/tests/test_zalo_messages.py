@@ -455,3 +455,47 @@ def test_enqueue_auto_send_isolates_provider_errors(monkeypatch):
     deliveries = asyncio.run(enqueue_auto_send(db, guest, AUTO_SEND_CHECKIN))
     assert len(deliveries) == 1
     assert db.savepoints == ["rolled_back", "released"]
+
+
+def test_checkin_qr_block_validates_caption_and_allows_only_one(monkeypatch):
+    blocks = validate_blocks([
+        {"type": "text", "text": "Chào {{full_name}}"},
+        {"type": "checkin_qr", "caption": "  QR của {{full_name}}  "},
+    ])
+    assert blocks[1] == {"type": "checkin_qr", "caption": "QR của {{full_name}}"}
+    assert validate_blocks([{"type": "checkin_qr"}]) == [{"type": "checkin_qr"}]
+    with pytest.raises(ValueError):
+        validate_blocks([{"type": "checkin_qr"}, {"type": "checkin_qr"}])
+    with pytest.raises(ValueError):
+        validate_blocks([{"type": "checkin_qr", "caption": "{{khong_co}}"}])
+
+
+def test_checkin_qr_renders_a_per_guest_png_with_scanner_payload(monkeypatch, tmp_path):
+    from app.services.zalo_messages import checkin_qr_payload, render_block
+    monkeypatch.setattr(settings, "UPLOAD_DIR", str(tmp_path))
+    guest = Guest(id=uuid.uuid4(), workshop_id=uuid.uuid4(), full_name="Mai", phone="0901234567")
+    rendered = render_block({"type": "checkin_qr", "caption": "QR của {{full_name}}"}, {"full_name": "Mai"}, guest)
+    assert rendered["type"] == "image_album" and rendered["caption"] == "QR của Mai"
+    url = rendered["images"][0]["url"]
+    assert url.startswith("/uploads/zalo/checkin-qr/") and url.endswith(".png")
+    png = tmp_path / url.removeprefix("/uploads/")
+    assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    # Trùng định dạng GuestQrScanner đang đọc.
+    assert checkin_qr_payload(guest.workshop_id, guest.id) == f"WORKSHOP_CHECKIN:v1:{guest.workshop_id}:{guest.id}"
+    # Hai lần render cho ra hai file khác nhau (tên ngẫu nhiên, không đoán được).
+    again = render_block({"type": "checkin_qr"}, {}, guest)
+    assert again["images"][0]["url"] != url and "caption" not in again
+    with pytest.raises(ValueError):
+        render_block({"type": "checkin_qr"}, {})
+
+
+def test_seed_template_in_migration_053_is_valid():
+    import json
+    import pathlib
+    import re
+    sql = (pathlib.Path(__file__).resolve().parents[2] / "migrations" / "053_zalo_confirmed_auto_send_checkin_qr.sql").read_text()
+    text = re.search(r"'text', E'(.*?)'\n", sql, re.S).group(1).replace("\\n", "\n")
+    caption = re.search(r"'caption', '(.*?)'\n", sql, re.S).group(1)
+    blocks = validate_blocks([{"type": "text", "text": text}, {"type": "checkin_qr", "caption": caption}])
+    assert [block["type"] for block in blocks] == ["text", "checkin_qr"]
+    assert json.dumps(blocks, ensure_ascii=False)
